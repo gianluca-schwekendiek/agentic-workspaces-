@@ -1,0 +1,83 @@
+# Copier-Konfiguration für agentic-workspaces-
+# Doku: https://copier.readthedocs.io/en/stable/configuring/
+# Getestet mit Copier 9.19.1 (siehe docs/adr/ADR-005-versions-pinning.md).
+
+_subdirectory: template
+# 9.19.0: Security-Fix "prevent argument injection via git subprocess calls";
+# 9.18.x: mehrere Fixes gegen Trust-Bypass (relevant, da Nutzung mit --trust).
+_min_copier_version: "9.19.0"
+
+workspace_name:
+  type: str
+  help: "Repo-/Workspace-Name (a-z, 0-9, -)"
+  validator: >-
+    {% if not (workspace_name | regex_search('^[a-z0-9][a-z0-9-]*$')) %}
+    Nur Kleinbuchstaben, Ziffern und '-' (nicht mit '-' beginnen).
+    {% endif %}
+workspace_purpose:
+  type: str
+  help: "Spezialisierung in 1 Satz (landet in AGENTS.md)"
+  validator: >-
+    {% if not workspace_purpose | trim %}
+    Bitte einen Satz angeben.
+    {% endif %}
+github_owner: { type: str, default: gianluca-schwekendiek }
+language: { type: str, choices: { Deutsch: de, English: en }, default: de }
+
+adapter_claude_code: { type: bool, default: true }
+adapter_native: { type: bool, default: true, help: "Neutrale Konfiguration für eigenen Harness / lokale Modelle" }
+local_runtime:
+  type: str
+  choices: { Ollama: ollama, "LM Studio": lmstudio, Keine: none }
+  default: ollama
+  when: "{{ adapter_native }}"
+
+knowledge_location:
+  type: str
+  choices: { "Im (privaten) Workspace-Repo": in_repo, "Externer Pfad": external }
+  default: in_repo
+knowledge_path:
+  type: str
+  default: "D:/Vaults/{{ workspace_name }}"
+  when: "{{ knowledge_location == 'external' }}"
+
+pack_research:         { type: bool, default: true }
+pack_jobs:             { type: bool, default: false }
+pack_qa_frontend:      { type: bool, default: false }
+pack_computer_use:     { type: bool, default: false }
+pack_power_automate:   { type: bool, default: false }
+pack_marketing:        { type: bool, default: false }
+pack_m365:             { type: bool, default: false }
+ms_account_type:
+  type: str
+  choices: { "Privates Microsoft-Konto": personal, "Entra-Konto": entra, "Beides": both }
+  default: personal
+  when: "{{ pack_m365 }}"
+pack_google_workspace: { type: bool, default: false }
+
+# Muster werden gegen Zielpfade (relativ zu template/) ausgewertet.
+# Mit _subdirectory ist der Copier-Default für _exclude leer; copier.yml/.git
+# bleiben als Absicherung gelistet.
+_exclude:
+  - copier.yml
+  - .git
+  - "{% if not pack_research %}packs/research{% endif %}"
+  - "{% if not pack_jobs %}packs/jobs{% endif %}"
+  - "{% if not pack_qa_frontend %}packs/qa-frontend{% endif %}"
+  - "{% if not pack_computer_use %}packs/computer-use{% endif %}"
+  - "{% if not pack_power_automate %}packs/power-automate{% endif %}"
+  - "{% if not pack_marketing %}packs/marketing{% endif %}"
+  - "{% if not pack_m365 %}packs/m365{% endif %}"
+  - "{% if not pack_google_workspace %}packs/google-workspace{% endif %}"
+  - "{% if not adapter_claude_code %}.claude{% endif %}"
+  - "{% if knowledge_location == 'external' %}knowledge{% endif %}"
+
+_skip_if_exists:
+  - .env
+  - models.local.yaml
+
+# Wird in P2 aktiviert, sobald tools/sync existiert (Aufruf/Pfad wird dort per ADR
+# festgelegt). Tasks laufen nur mit --trust.
+# _tasks:
+#   - command: ["uv", "run", "tools/sync.py"]
+_tasks: []

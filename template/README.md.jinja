@@ -1,0 +1,62 @@
+# {{ workspace_name }}
+
+{{ workspace_purpose }}
+
+Agentic Workspace, erzeugt aus dem Copier-Template
+[`agentic-workspaces-`](https://github.com/gianluca-schwekendiek/agentic-workspaces-).
+
+## Konfiguration dieser Instanz
+
+| Einstellung | Wert |
+| --- | --- |
+| Sprache | `{{ language }}` |
+| Adapter Claude Code | {{ 'ja' if adapter_claude_code else 'nein' }} |
+| Adapter nativ (eigener Harness) | {{ 'ja' if adapter_native else 'nein' }} |
+{%- if adapter_native %}
+| Lokale Runtime | `{{ local_runtime }}` |
+{%- endif %}
+| Wissensablage (Obsidian-Vault) | {% if knowledge_location == 'external' %}extern: `{{ knowledge_path }}`{% else %}`knowledge/` in diesem Repo{% endif %} |
+{%- if pack_m365 %}
+| Microsoft-Konto | `{{ ms_account_type }}` |
+{%- endif %}
+
+Aktive Packs:
+{% for name, active in [
+  ("research", pack_research),
+  ("jobs", pack_jobs),
+  ("qa-frontend", pack_qa_frontend),
+  ("computer-use", pack_computer_use),
+  ("power-automate", pack_power_automate),
+  ("marketing", pack_marketing),
+  ("m365", pack_m365),
+  ("google-workspace", pack_google_workspace),
+] if active %}
+- `{{ name }}`
+{%- else %}
+- keine
+{%- endfor %}
+
+## Template-Updates
+
+```bash
+copier update --trust
+```
+
+Die Antworten liegen in `.copier-answers.yml` – nicht von Hand bearbeiten.
+`.env` und `models.local.yaml` werden bei Updates nicht überschrieben.
+
+## Struktur
+
+| Pfad | Inhalt |
+| --- | --- |
+| `agents/` | Neutrale Rollen-Definitionen |
+| `skills/` | Skills (agentskills.io-Spec) |
+| `mcp/` | MCP-Server-Registry (`servers.yaml`) |
+| `policies/` | Aktionsstufen und Datenklassen |
+| `tools/` | Sync- und Policy-Tooling |
+| `scripts/` | Windows-Bootstrap (PowerShell 7) |
+| `packs/` | Aktivierte Spezialisierungen |
+| `evals/` | Evals für Skills |
+| `runs/audit/` | Audit-Log (JSONL, nicht versioniert) |
+| `knowledge/` | Obsidian-Vault (sofern im Repo) |
+| `docs/adr/` | Architekturentscheidungen dieser Instanz |

@@ -1,0 +1,31 @@
+# Secrets und lokale Overrides (nie committen)
+.env
+.env.*
+!.env.example
+models.local.yaml
+
+# Claude Code: lokale, nicht geteilte Einstellungen
+.claude/settings.local.json
+
+# Laufzeitdaten (Audit-Logs, Run-Artefakte); Ordnergerüst bleibt erhalten
+/runs/**
+!/runs/**/
+!/runs/**/.gitkeep
+
+# Obsidian: gerätespezifischer Zustand
+knowledge/.obsidian/workspace*.json
+
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini

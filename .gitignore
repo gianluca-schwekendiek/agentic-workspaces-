@@ -1,0 +1,26 @@
+# Secrets und lokale Overrides (nie committen)
+.env
+.env.*
+!.env.example
+models.local.yaml
+
+# Claude Code: lokale, nicht geteilte Einstellungen
+.claude/settings.local.json
+
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+
+# Lokale Render-Tests des Templates
+/.render/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
