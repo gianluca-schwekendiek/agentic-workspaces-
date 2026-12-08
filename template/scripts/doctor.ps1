@@ -13,6 +13,7 @@ Reports ok / warn / fail per check:
 - Claude Code user settings that would override a model profile
 - Ollama server, version and the models of local profiles
 - knowledge vault path
+- git hooks active (core.hooksPath = .githooks)
 Exit code 1 if any check fails.
 
 .PARAMETER PassThru
@@ -243,6 +244,17 @@ if (Test-Path -LiteralPath $vault -PathType Container) {
 }
 else {
     Add-Result -Check 'Knowledge vault' -Status 'warn' -Detail "missing: $vault"
+}
+
+# --- Git hooks ----------------------------------------------------------------
+if ($null -ne (Get-Command -Name 'git' -CommandType Application -ErrorAction SilentlyContinue)) {
+    $hooksPath = & git -C $root config --get core.hooksPath 2>$null
+    if ($hooksPath -eq '.githooks') {
+        Add-Result -Check 'Git hooks' -Status 'ok' -Detail '.githooks'
+    }
+    else {
+        Add-Result -Check 'Git hooks' -Status 'warn' -Detail 'not active; run ./scripts/setup.ps1'
+    }
 }
 
 # --- Output -------------------------------------------------------------------

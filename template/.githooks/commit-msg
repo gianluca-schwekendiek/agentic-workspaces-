@@ -1,0 +1,3 @@
+#!/bin/sh
+# Conventional Commits, no AI attribution (ADR-017).
+exec uv run --frozen --quiet repo-check commit-msg "$1"

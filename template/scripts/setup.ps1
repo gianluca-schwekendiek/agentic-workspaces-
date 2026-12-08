@@ -8,7 +8,8 @@ Sets up this workspace on Windows 11 (ADR-015).
    versions) and upgrades tools below their minimum version.
 2. Installs Copier as a uv tool (exact version).
 3. Prepares the workspace: Python from .python-version, `uv sync --frozen`,
-   .env from .env.example (if missing), `agentic-sync`.
+   .env from .env.example (if missing), `agentic-sync`, git hooks from
+   .githooks (core.hooksPath, ADR-017).
 4. With -PullModels: pulls the models of local Ollama profiles.
 
 Every system change asks for confirmation (ConfirmImpact High). Use -Yes to
@@ -149,6 +150,22 @@ else {
             $null = Invoke-Checked -Label 'agentic-sync' -FilePath 'uv' -ArgumentList @(
                 'run', '--frozen', 'agentic-sync'
             )
+        }
+
+        $git = Get-Command -Name 'git' -CommandType Application -ErrorAction SilentlyContinue
+        if ($null -ne $git -and (Test-Path -LiteralPath (Join-Path -Path $root -ChildPath '.githooks'))) {
+            & git -C $root rev-parse --is-inside-work-tree 2>$null | Out-Null
+            if ($LASTEXITCODE -ne 0) {
+                Write-Information -MessageData 'skipped git hooks (no git repository yet; run setup.ps1 again after git init)'
+            }
+            elseif ((& git -C $root config --get core.hooksPath) -eq '.githooks') {
+                Write-Information -MessageData 'ok      git hooks (.githooks)'
+            }
+            elseif ($PSCmdlet.ShouldProcess($root, 'git config core.hooksPath .githooks')) {
+                $null = Invoke-Checked -Label 'git config core.hooksPath' -FilePath 'git' -ArgumentList @(
+                    '-C', $root, 'config', 'core.hooksPath', '.githooks'
+                )
+            }
         }
 
         # --- 4. Models --------------------------------------------------------

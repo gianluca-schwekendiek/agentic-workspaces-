@@ -1,0 +1,10 @@
+#!/bin/sh
+# Pre-commit checks for the template repo (ADR-017).
+# Activate once: git config core.hooksPath .githooks
+set -e
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner .
+else
+  echo "pre-commit: gitleaks not installed, secret scan skipped (CI scans)" >&2
+fi

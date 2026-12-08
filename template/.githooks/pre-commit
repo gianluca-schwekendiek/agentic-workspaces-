@@ -1,0 +1,12 @@
+#!/bin/sh
+# Pre-commit checks (ADR-017). Activated by scripts/setup.ps1 via
+# `git config core.hooksPath .githooks`. Skip once with `git commit --no-verify`.
+set -e
+
+uv run --frozen --quiet agentic-sync --check
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner .
+else
+  echo "pre-commit: gitleaks not installed, secret scan skipped (CI scans)" >&2
+fi

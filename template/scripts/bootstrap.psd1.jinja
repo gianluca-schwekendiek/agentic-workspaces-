@@ -64,6 +64,15 @@
             Purpose     = 'npx-based MCP servers (packs)'
         }
         @{
+            Name        = 'gitleaks'
+            WingetId    = 'Gitleaks.Gitleaks'
+            Version     = '8.30.1'
+            Required    = $false
+            Command     = 'gitleaks'
+            VersionArgs = @('version')
+            Purpose     = 'Secret scan in the pre-commit hook (ADR-017)'
+        }
+        @{
             Name     = 'Obsidian'
             WingetId = 'Obsidian.Obsidian'
             Version  = '1.15.1'
