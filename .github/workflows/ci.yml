@@ -133,8 +133,29 @@ jobs:
             echo "== $ws"
             cd "$RUNNER_TEMP/$ws"
             uv run --frozen agentic-sync --check
+            uv run --frozen agentic-evals check
             uv run --frozen pytest -q
           done
+      - name: copier update from the previous version
+        if: runner.os == 'Linux'
+        run: |
+          base=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || git rev-parse HEAD^)
+          echo "update test: $base -> HEAD"
+          ws="$RUNNER_TEMP/ws-update"
+          src="$PWD"  # absolute: copier update resolves _src_path from the answers file
+          uvx --from "copier==${COPIER_VERSION}" copier copy --trust --defaults --vcs-ref "$base" \
+            -d workspace_name=ci-update -d "workspace_purpose=CI" \
+            -d pack_jobs=true -d pack_m365=true -d ms_account_type=both "$src" "$ws"
+          cd "$ws"
+          git init -q -b main
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.invalid commit -q -m "chore: initial workspace"
+          uvx --from "copier==${COPIER_VERSION}" copier update --trust --defaults --vcs-ref HEAD
+          if git ls-files --others --exclude-standard | grep -E '\.rej$'; then exit 1; fi
+          if git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . ':!*.lock'; then exit 1; fi
+          uv run --frozen agentic-sync --check
+          uv run --frozen agentic-evals check
+          uv run --frozen pytest -q
       - name: doctor smoke test
         if: runner.os == 'Windows'
         shell: pwsh

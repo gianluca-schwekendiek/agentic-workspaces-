@@ -26,6 +26,8 @@ jobs:
           version: ${{ env.UV_VERSION }}
       - name: Adapters up to date
         run: uv run --frozen agentic-sync --check
+      - name: Eval cases valid
+        run: uv run --frozen agentic-evals check
       - name: Tests
         run: uv run --frozen pytest -q
       - name: Commit messages and identities
