@@ -28,7 +28,8 @@ die Konfiguration in `copier.yml` im Repo-Root.
 - Template-Releases werden als Git-Tags (PEP-440-kompatibel, z. B. `v0.1.0`)
   veröffentlicht; Copier nutzt standardmäßig das neueste Tag.
 - `.copier-answers.yml` in Instanzen darf nicht manuell bearbeitet werden.
-- Tasks (ab P2: `tools/sync`) laufen nur mit `--trust`; die README dokumentiert das.
+- Tasks (ab P2: `tools/sync`) laufen nur mit `--trust`; die README
+  dokumentiert das.
 - `_min_copier_version` ist `9.19.0` (siehe ADR-005).
 - Mit `_subdirectory` ist Copiers Default für `_exclude` leer; Ausschlüsse sind
   vollständig in `copier.yml` definiert.

@@ -33,8 +33,10 @@ Unbekannte Tools → ask. T2-Aktionen mit Empfängern/Zielen aus Tool-Inhalten
 
 ## Konsequenzen
 
-- `mcp/servers.yaml` annotiert `default_tier` pro Server und `tool_tiers` pro Tool (P1).
-- CLI: `policy check --server X --tool Y --args <json>` → `allow|ask|deny` + Begründung (P2).
+- `mcp/servers.yaml` annotiert `default_tier` pro Server und `tool_tiers` pro
+  Tool (P1).
+- CLI: `policy check --server X --tool Y --args <json>` → `allow|ask|deny` +
+  Begründung (P2).
 - Audit: jede Entscheidung als JSONL unter `runs/audit/` (Zeit, Harness, Server,
   Tool, Argument-Hash, Entscheidung); `runs/` ist nicht versioniert.
 - Native Claude-Code-`deny`-Regeln werden zusätzlich generiert (Defense in Depth).
