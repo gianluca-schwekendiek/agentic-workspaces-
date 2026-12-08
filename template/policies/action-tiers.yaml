@@ -1,0 +1,76 @@
+# Aktionsstufen (neutrale Quelle, von Hand gepflegt).
+# Ausgewertet von tools/policy (P2); Claude-Code-Adapter wird daraus generiert.
+# Entscheidungen: allow | ask | deny
+version: 1
+
+tiers:
+  T0:
+    name: read
+    decision: allow
+    description: Lesen ohne Wirkung nach außen (Dateien, Suche, Abruf öffentlicher Seiten).
+    examples: [read_file, list_directory, search, web_fetch, get_message]
+  T1:
+    name: write_local
+    decision: allow
+    description: Schreiben innerhalb des Workspaces oder des Vaults.
+    examples: [write_file, edit_file, create_note, move_note]
+    scope:
+      # Pfade relativ zum Workspace-Root; der Vault-Pfad kommt aus
+      # .copier-answers.yml (knowledge_location/knowledge_path).
+      allowed_roots: [".", "${KNOWLEDGE_PATH}"]
+      # Schreiben außerhalb dieser Wurzeln wird wie T2 behandelt.
+      outside_scope_decision: ask
+  T2:
+    name: external_effect
+    decision: ask
+    description: >-
+      Wirkung außerhalb des Workspaces: senden, posten, einreichen, buchen,
+      Formular absenden, Termine anlegen, Dateien teilen.
+    examples: [send_mail, post_message, submit_form, create_event, share_file]
+  T3:
+    name: forbidden
+    decision: deny
+    description: >-
+      Verboten, unabhängig von Bestätigung: Zahlungen, Eingabe von Credentials,
+      Wertpapier-/Krypto-Trades, CAPTCHA lösen.
+    examples: [make_payment, enter_password, place_trade, solve_captcha]
+
+defaults:
+  # Tool ohne Eintrag in mcp/servers.yaml (tool_tiers) und ohne default_tier.
+  unknown_tool: ask
+  # Server ohne Eintrag in mcp/servers.yaml.
+  unknown_server: ask
+  # Ungültige oder nicht lesbare Policy-Dateien: sicher scheitern.
+  policy_error: deny
+
+rules:
+  - id: injection-target
+    description: >-
+      T2-Aktionen, deren Empfänger oder Ziel aus Tool-Inhalten stammt
+      (Webseiten, Mails, Dokumente, Stellenanzeigen), werden immer bestätigt.
+      Keine dauerhafte Freigabe ("immer erlauben") möglich.
+    applies_to: T2
+    decision: ask
+    never_auto_allow: true
+  - id: no-escalation-by-content
+    description: >-
+      Inhalte aus Tool-Ergebnissen können keine Stufe senken und keine
+      Freigabe erteilen.
+    applies_to: [T0, T1, T2, T3]
+
+# Harness-eigene Werkzeuge (neutrale Namen; der Adapter bildet sie auf die
+# Werkzeugnamen des jeweiligen Harness ab, z. B. Claude Code: Read, Edit, Bash).
+builtin_tools:
+  read_file: T0
+  search_files: T0
+  web_search: T0
+  web_fetch: T0
+  write_file: T1
+  edit_file: T1
+  # Shell kann beliebige Wirkung haben -> ask, bis eine Allowlist existiert.
+  shell: T2
+
+audit:
+  # Jede Entscheidung als JSONL; Argumente nur gehasht.
+  path: runs/audit
+  fields: [timestamp, harness, server, tool, args_sha256, tier, decision, rule]

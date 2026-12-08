@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=./servers.schema.json
+#
+# MCP-Server-Registry (neutrale Quelle, von Hand gepflegt).
+# - Versionen exakt pinnen, nie @latest (ADR-005).
+# - Secrets nur als ${ENV_VAR}-Referenz; Werte stehen in .env (gitignored).
+# - Packs liefern ihre Server in packs/<pack>/mcp/servers.yaml (ADR-009).
+#
+# Beispiel (auskommentiert, Paketname und Version sind Platzhalter):
+#
+# servers:
+#   example-mail:
+#     description: Mail lesen und senden
+#     transport: stdio
+#     version: 1.2.3
+#     command: ["npx", "-y", "example-mail-mcp@1.2.3"]
+#     env:
+#       MAIL_TOKEN: "${MAIL_TOKEN}"
+#     platforms: [windows]
+#     default_tier: T0
+#     tool_tiers:
+#       send_message: T2
+#       delete_message: T2
+#     tool_targets:
+#       send_message: [to, cc, bcc]
+#     max_data_class: personal
+version: 1
+servers: {}

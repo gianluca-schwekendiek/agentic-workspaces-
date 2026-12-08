@@ -1,0 +1,79 @@
+# Modell-Konfiguration (neutrale Quelle, von Hand gepflegt).
+# Lokale Abweichungen gehören in models.local.yaml (gitignored), nicht hierher.
+# Secrets nur als Name einer Umgebungsvariable (*_env); Werte stehen in .env.
+version: 1
+
+# Größenklassen, auf die sich Rollen (agents/) beziehen.
+# Der Claude-Code-Adapter bildet sie ab: large -> ANTHROPIC_DEFAULT_OPUS_MODEL,
+# medium -> ANTHROPIC_DEFAULT_SONNET_MODEL, small -> ANTHROPIC_DEFAULT_HAIKU_MODEL.
+size_classes: [large, medium, small]
+
+providers:
+  anthropic:
+    api: anthropic
+    base_url: https://api.anthropic.com
+    api_key_env: ANTHROPIC_API_KEY
+    max_data_class: internal
+  ollama-local:
+    api: anthropic          # Anthropic-kompatibel ab Ollama 0.14.0 (ADR-007)
+    base_url: http://localhost:11434
+    auth_token: ollama      # kein Secret; lokal erforderlich, aber ignoriert
+    max_data_class: personal
+  ollama-cloud:
+    api: anthropic
+    base_url: https://ollama.com
+    api_key_env: OLLAMA_API_KEY
+    max_data_class: internal
+  openai-compatible:
+    api: openai
+    base_url_env: OPENAI_COMPATIBLE_BASE_URL
+    api_key_env: OPENAI_COMPATIBLE_API_KEY
+    max_data_class: internal
+{%- if local_runtime == 'lmstudio' %}
+  lmstudio:
+    api: openai
+    base_url: http://localhost:1234/v1   # Annahme: LM-Studio-Default, in P3 prüfen
+    max_data_class: personal
+{%- endif %}
+
+profiles:
+  default:
+    description: Cloud-Standard (Anthropic)
+    provider: anthropic
+    models:
+      large: claude-opus-5-5
+      medium: claude-sonnet-5-5
+      small: claude-haiku-5-5
+    primary: large
+  cheap:
+    description: Günstig für Routine- und Massenaufgaben
+    provider: anthropic
+    models:
+      large: claude-sonnet-5-5
+      medium: claude-haiku-5-5
+      small: claude-haiku-5-5
+    primary: medium
+{%- if local_runtime == 'ollama' %}
+  local:
+    description: Lokal über Ollama; einziges Profil für Datenklasse personal
+    provider: ollama-local
+    models:
+      # Annahme: Modell-Tag nicht verifiziert; in models.local.yaml an die
+      # eigene Hardware anpassen, `scripts/doctor.ps1` prüft (P3).
+      large: gemma4:31b
+      medium: gemma4:31b
+      small: gemma4:31b
+    primary: medium
+{%- elif local_runtime == 'lmstudio' %}
+  local:
+    description: Lokal über LM Studio; einziges Profil für Datenklasse personal
+    provider: lmstudio
+    models:
+      # Platzhalter: Modell-ID in models.local.yaml setzen.
+      large: CHANGE_ME
+      medium: CHANGE_ME
+      small: CHANGE_ME
+    primary: medium
+{%- endif %}
+
+active_profile: default

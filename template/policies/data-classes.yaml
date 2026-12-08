@@ -1,0 +1,36 @@
+# Datenklassen (neutrale Quelle, von Hand gepflegt).
+# Rangfolge: public < internal < personal. Eine Klasse darf nur an Ziele
+# (Modell-Provider, MCP-Server) gehen, deren max_data_class >= Klasse ist.
+version: 1
+
+classes:
+  public:
+    rank: 0
+    label: öffentlich
+    description: Frei verfügbare oder zur Veröffentlichung bestimmte Inhalte.
+    examples: [öffentliche Webseiten, veröffentlichte Doku, Open-Source-Code]
+  internal:
+    rank: 1
+    label: intern
+    description: >-
+      Nicht öffentliche Arbeitsinhalte ohne Personenbezug (Entwürfe,
+      Konfiguration, Projektnotizen).
+    examples: [Projektnotizen, Entwürfe, Workspace-Konfiguration]
+  personal:
+    rank: 2
+    label: personenbezogen (DSGVO)
+    description: >-
+      Daten, die sich auf eine identifizierte oder identifizierbare Person
+      beziehen (Art. 4 Nr. 1 DSGVO). Besondere Kategorien nach Art. 9 DSGVO
+      (z. B. Gesundheit) sind eingeschlossen und nur lokal zu verarbeiten.
+    examples: [Lebenslauf, Bewerbungen, Kontakte, E-Mails, Kalender]
+    handling:
+      storage: Nur im Vault der privaten Instanz; nie im öffentlichen Template.
+      logging: Keine Klartext-Inhalte in Logs oder Audit (nur Hashes).
+      special_categories: local_only
+
+defaults:
+  # Inhalte ohne Klassifizierung gelten als intern.
+  unclassified: internal
+  # Vault-Notizen tragen die Klasse im Frontmatter-Feld `data_class`.
+  frontmatter_field: data_class
