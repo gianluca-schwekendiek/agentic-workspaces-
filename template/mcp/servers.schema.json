@@ -26,6 +26,11 @@
       "type": "string",
       "pattern": "^\\$\\{[A-Z][A-Z0-9_]*\\}$"
     },
+    "headerRef": {
+      "description": "Header value: an environment variable reference, optionally after a scheme word such as Bearer.",
+      "type": "string",
+      "pattern": "^([A-Za-z]+ )?\\$\\{[A-Z][A-Z0-9_]*\\}$"
+    },
     "pinnedArg": {
       "type": "string",
       "not": { "pattern": "@latest$" }
@@ -60,7 +65,7 @@
         },
         "headers": {
           "type": "object",
-          "additionalProperties": { "$ref": "#/$defs/envRef" }
+          "additionalProperties": { "$ref": "#/$defs/headerRef" }
         },
         "platforms": {
           "type": "array",

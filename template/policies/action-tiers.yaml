@@ -69,8 +69,15 @@ builtin_tools:
   edit_file: T1
   # Shell kann beliebige Wirkung haben -> ask, bis eine Allowlist existiert.
   shell: T2
+  # Sitzungsinterne Werkzeuge ohne Wirkung außerhalb der Unterhaltung
+  # (Delegation, Aufgabenliste, Rückfragen, Planmodus).
+  internal: T0
+
+# Pfade mit Secrets: Lesen und Schreiben verboten (zusätzlich zu .gitignore).
+secrets:
+  deny_paths: ["**/.env", "**/.env.local"]
 
 audit:
   # Jede Entscheidung als JSONL; Argumente nur gehasht.
   path: runs/audit
-  fields: [timestamp, harness, server, tool, args_sha256, tier, decision, rule]
+  fields: [timestamp, harness, agent, server, tool, args_sha256, tier, decision, rule]

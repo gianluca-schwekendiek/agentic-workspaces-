@@ -1,0 +1,29 @@
+[project]
+name = "agentic-workspace"
+version = "0.1.0"
+description = "Workspace tooling: adapter sync and policy engine"
+requires-python = ">=3.12"
+dependencies = [
+    "jsonschema==4.26.0",
+    "pyyaml==6.0.4",
+]
+
+[project.scripts]
+agentic-sync = "sync.cli:main"
+policy = "policy.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest==9.2.0",
+]
+
+[build-system]
+requires = ["uv_build==0.13.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = "tools"
+module-name = ["policy", "sync"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
