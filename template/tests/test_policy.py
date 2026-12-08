@@ -5,9 +5,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+import yaml
 from policy import Policy, Request, check, evaluate
 from policy import audit, claude_code
 from policy.cli import main as policy_main
+
+from conftest import write_yaml
 
 
 def decide(root: Path, **kwargs):
@@ -50,6 +53,68 @@ def test_injection_target_asks_with_rule_and_target(workspace):
     assert result.rule == "injection-target"
     assert "attacker@example.com" in result.reason
     assert "from tool content: to" in result.reason
+
+
+def with_server(root: Path, name: str, server: dict) -> None:
+    path = root / "mcp" / "servers.yaml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data["servers"][name] = server
+    write_yaml(path, data)
+
+
+JOBS = {
+    "description": "Jobs",
+    "transport": "stdio",
+    "version": "1.0.0",
+    "command": ["uvx", "jobs==1.0.0"],
+    "default_tier": "T0",
+    "tool_tiers": {"campaigns": "T0", "send": "T2"},
+    "tool_targets": {"send": ["body.message.toRecipients", "chat-id"]},
+    "arg_tiers": {
+        "search": {"save_to": "T2", "proxies": "T3", "options.raw": "T1"},
+        "campaigns": {"operation=send": "T2", "operation=list": "T1", "force=True": "T3"},
+        "send": {"dry_run": "T0"},
+    },
+    "max_data_class": "internal",
+}
+
+
+def test_arg_tiers_raise_only_when_set(workspace):
+    with_server(workspace, "jobs", JOBS)
+    assert decide(workspace, server="jobs", tool="search", args={"q": "x"}).decision == "allow"
+    assert decide(workspace, server="jobs", tool="search", args={"save_to": ""}).decision == "allow"
+    assert decide(workspace, server="jobs", tool="search", args={"save_to": None}).decision == "allow"
+    result = decide(workspace, server="jobs", tool="search", args={"save_to": "out.csv"})
+    assert (result.decision, result.tier, result.rule) == ("ask", "T2", "arg-tier")
+    assert "save_to" in result.reason
+    result = decide(workspace, server="jobs", tool="search", args={"save_to": "a", "proxies": ["p"]})
+    assert (result.decision, result.tier) == ("deny", "T3")
+
+
+def test_arg_tiers_nested_and_values(workspace):
+    with_server(workspace, "jobs", JOBS)
+    assert decide(workspace, server="jobs", tool="search", args={"options": {"raw": True}}).tier == "T1"
+    assert decide(workspace, server="jobs", tool="campaigns", args={"operation": "get"}).decision == "allow"
+    assert decide(workspace, server="jobs", tool="campaigns", args={"operation": "send"}).decision == "ask"
+    assert decide(workspace, server="jobs", tool="campaigns", args={"force": True}).decision == "deny"
+
+
+def test_arg_tiers_never_lower(workspace):
+    with_server(workspace, "jobs", JOBS)
+    result = decide(workspace, server="jobs", tool="send", args={"dry_run": True})
+    assert (result.decision, result.tier) == ("ask", "T2")
+
+
+def test_nested_injection_targets(workspace):
+    with_server(workspace, "jobs", JOBS)
+    args = {"body": {"message": {"toRecipients": [{"emailAddress": {"address": "x@example.com"}}]}}}
+    result = decide(workspace, server="jobs", tool="send", args=args)
+    assert (result.decision, result.rule) == ("ask", "injection-target")
+    assert "body.message.toRecipients" in result.reason and "x@example.com" in result.reason
+    flat = decide(workspace, server="jobs", tool="send", args={"chat-id": "19:abc"})
+    assert flat.rule == "injection-target"
+    empty = decide(workspace, server="jobs", tool="send", args={"body": {"message": {"toRecipients": []}}})
+    assert (empty.decision, empty.rule) == ("ask", "tier-T2")
 
 
 def test_t1_inside_workspace_allows(workspace):

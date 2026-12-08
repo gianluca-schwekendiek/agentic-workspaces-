@@ -35,11 +35,68 @@ def test_generates_claude_code_files(workspace):
     mcp = json.loads((workspace / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
     assert mcp["mail"] == {
         "type": "stdio",
-        "command": "npx",
-        "args": ["-y", "example-mail-mcp@1.2.3"],
+        "command": "cmd",
+        "args": ["/c", "npx", "-y", "example-mail-mcp@1.2.3"],
         "env": {"MAIL_TOKEN": "${MAIL_TOKEN}"},
     }
     assert mcp["docs"]["headers"] == {"Authorization": "Bearer ${DOCS_TOKEN}"}
+
+
+def test_mcp_json_remote_oauth_and_defaults(workspace):
+    path = workspace / "mcp" / "servers.yaml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    data["servers"]["remote"] = {
+        "description": "Remote service without a pinnable version",
+        "transport": "http",
+        "url": "https://remote.example.com/mcp",
+        "oauth": {"client_id": "abc", "callback_port": 12798},
+        "default_tier": "T2",
+        "max_data_class": "internal",
+    }
+    data["servers"]["local"] = {
+        "description": "uvx server",
+        "transport": "stdio",
+        "version": "1.0.0",
+        "command": ["uvx", "local-mcp==1.0.0"],
+        "env": {"LOCAL_TENANT": "${LOCAL_TENANT:-consumers}", "LOCAL_KEY": "${LOCAL_KEY:-}"},
+        "default_tier": "T0",
+        "max_data_class": "public",
+    }
+    write_yaml(path, data)
+    assert run_sync(workspace) == 0
+    mcp = json.loads((workspace / ".mcp.json").read_text(encoding="utf-8"))["mcpServers"]
+    assert mcp["remote"] == {
+        "type": "http",
+        "url": "https://remote.example.com/mcp",
+        "oauth": {"clientId": "abc", "callbackPort": 12798},
+    }
+    assert mcp["local"]["command"] == "uvx"
+    assert mcp["local"]["env"]["LOCAL_TENANT"] == "${LOCAL_TENANT:-consumers}"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"env": {"MAIL_TOKEN": "literal-secret"}},
+        {"env": {"MAIL_TOKEN": "${MAIL_TOKEN:-${OTHER}}"}},
+        {"version": None},
+        {"oauth": {"client_id": "x"}},
+        {"arg_tiers": {"send_message": {"to": "T9"}}},
+        {"arg_tiers": {"send_message": {}}},
+    ],
+)
+def test_registry_schema_rejects(workspace, change):
+    path = workspace / "mcp" / "servers.yaml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    server = data["servers"]["mail"]
+    for key, value in change.items():
+        if value is None:
+            server.pop(key)
+        else:
+            server[key] = value
+    write_yaml(path, data)
+    with pytest.raises(ConfigError):
+        build_outputs(workspace)
 
 
 def test_settings_permissions_and_hook(workspace):

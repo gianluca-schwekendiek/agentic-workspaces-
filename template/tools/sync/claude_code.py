@@ -74,6 +74,17 @@ def agent_file(sources: Sources, name: str) -> bytes:
     return f"---\n{front}---\n\n<!-- {MARKER.format(source=source)} -->\n\n{body}".encode()
 
 
+# npx (and dnx) are .cmd shims on Windows; Claude Code starts stdio servers without a
+# shell, so the generated config goes through cmd /c (ADR-018). Windows-first.
+WINDOWS_SHIMS = ("npx", "dnx")
+
+
+def stdio_command(command: list[str]) -> tuple[str, list[str]]:
+    if command[0] in WINDOWS_SHIMS:
+        return "cmd", ["/c", *command]
+    return command[0], list(command[1:])
+
+
 def mcp_json(sources: Sources) -> bytes:
     servers: dict[str, Any] = {}
     for name in sorted(sources.registry.servers):
@@ -81,17 +92,19 @@ def mcp_json(sources: Sources) -> bytes:
         if not server.get("enabled", True):
             continue
         if server["transport"] == "stdio":
-            entry: dict[str, Any] = {
-                "type": "stdio",
-                "command": server["command"][0],
-                "args": list(server["command"][1:]),
-            }
+            command, args = stdio_command(server["command"])
+            entry: dict[str, Any] = {"type": "stdio", "command": command, "args": args}
             if server.get("env"):
                 entry["env"] = dict(sorted(server["env"].items()))
         else:
             entry = {"type": "http", "url": server["url"]}
             if server.get("headers"):
                 entry["headers"] = dict(sorted(server["headers"].items()))
+            if server.get("oauth"):
+                oauth = server["oauth"]
+                entry["oauth"] = {"clientId": oauth["client_id"]}
+                if "callback_port" in oauth:
+                    entry["oauth"]["callbackPort"] = oauth["callback_port"]
         servers[name] = entry
     return _json({"mcpServers": servers})
 

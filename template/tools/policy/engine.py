@@ -23,6 +23,7 @@ from .config import (
 PATH_ARGS = ("file_path", "path", "notebook_path")
 FILE_TOOLS = ("read_file", "write_file", "edit_file", "search_files")
 DECISION_ORDER = {"allow": 0, "ask": 1, "deny": 2}
+_MISSING = object()
 
 
 @dataclass(frozen=True)
@@ -131,6 +132,35 @@ def _resolve_tier(policy: Policy, request: Request) -> tuple[str | None, Decisio
     return tier, None
 
 
+def _lookup(args: dict[str, Any], name: str) -> Any:
+    """Argument value by name; dotted names walk nested objects. _MISSING if absent."""
+    if name in args:
+        return args[name]
+    value: Any = args
+    for part in name.split("."):
+        if not isinstance(value, dict) or part not in value:
+            return _MISSING
+        value = value[part]
+    return value
+
+
+def _is_set(value: Any) -> bool:
+    return value is not _MISSING and value is not None and value is not False and value not in ("", [], {})
+
+
+def _arg_tier(server: dict[str, Any], request: Request, tier: str) -> tuple[str, str | None]:
+    """Raise the tier by the server's arg_tiers for this tool; returns (tier, matched key)."""
+    rules = (server.get("arg_tiers") or {}).get(request.tool) or {}
+    matched = None
+    for key in sorted(rules):
+        name, _, expected = key.partition("=")
+        value = _lookup(request.args, name)
+        hit = _is_set(value) if not expected else value is not _MISSING and str(value) == expected
+        if hit and TIERS.index(rules[key]) > TIERS.index(tier):
+            tier, matched = rules[key], key
+    return tier, matched
+
+
 def _secret_path(policy: Policy, request: Request) -> str | None:
     if request.server is not None or request.tool not in FILE_TOOLS:
         return None
@@ -156,9 +186,15 @@ def evaluate(policy: Policy, request: Request) -> Decision:
     if early is not None:
         return early
     assert tier is not None
+    matched = None
+    if request.server is not None:
+        tier, matched = _arg_tier(policy.registry.servers[request.server], request, tier)
     spec = policy.tiers["tiers"][tier]
     target = request.tool if request.server is None else f"{request.server}/{request.tool}"
-    result = Decision(spec["decision"], f"{tier} ({spec.get('name', '')}): {target}", tier, f"tier-{tier}")
+    if matched is None:
+        result = Decision(spec["decision"], f"{tier} ({spec.get('name', '')}): {target}", tier, f"tier-{tier}")
+    else:
+        result = Decision(spec["decision"], f"{tier} ({spec.get('name', '')}): {target} with {matched}", tier, "arg-tier")
 
     if tier == "T1":
         outside = [
@@ -176,7 +212,7 @@ def evaluate(policy: Policy, request: Request) -> Decision:
 
     if tier == "T2" and request.server is not None:
         names = (policy.registry.servers[request.server].get("tool_targets") or {}).get(request.tool, [])
-        present = {name: request.args[name] for name in names if name in request.args}
+        present = {name: value for name in names if _is_set(value := _lookup(request.args, name))}
         if present:
             derived = sorted(set(present) & request.content_derived)
             detail = ", ".join(f"{k}={v}" for k, v in sorted(present.items()))

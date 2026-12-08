@@ -22,9 +22,9 @@
     "tier": { "enum": ["T0", "T1", "T2", "T3"] },
     "dataClass": { "enum": ["public", "internal", "personal"] },
     "envRef": {
-      "description": "Reference to an environment variable, never a literal secret.",
+      "description": "Reference to an environment variable, never a literal secret. An optional non-secret default follows ':-' (${VAR:-default}).",
       "type": "string",
-      "pattern": "^\\$\\{[A-Z][A-Z0-9_]*\\}$"
+      "pattern": "^\\$\\{[A-Z][A-Z0-9_]*(:-[^${}]*)?\\}$"
     },
     "headerRef": {
       "description": "Header value: an environment variable reference, optionally after a scheme word such as Bearer.",
@@ -37,7 +37,7 @@
     },
     "server": {
       "type": "object",
-      "required": ["description", "transport", "version", "default_tier", "max_data_class"],
+      "required": ["description", "transport", "default_tier", "max_data_class"],
       "additionalProperties": false,
       "properties": {
         "description": { "type": "string", "minLength": 1 },
@@ -48,7 +48,7 @@
         },
         "transport": { "enum": ["stdio", "http"] },
         "version": {
-          "description": "Exact pinned version of the server package or image.",
+          "description": "Exact pinned version of the server package or image. Required for stdio; remote (http) services that cannot be pinned omit it.",
           "type": "string",
           "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([.+-][0-9A-Za-z.-]+)?$"
         },
@@ -67,6 +67,16 @@
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/headerRef" }
         },
+        "oauth": {
+          "description": "Pre-registered public OAuth client of a remote server (no secret).",
+          "type": "object",
+          "required": ["client_id"],
+          "additionalProperties": false,
+          "properties": {
+            "client_id": { "type": "string", "minLength": 1 },
+            "callback_port": { "type": "integer", "minimum": 1024, "maximum": 65535 }
+          }
+        },
         "platforms": {
           "type": "array",
           "items": { "enum": ["windows", "linux", "macos"] },
@@ -78,7 +88,7 @@
           "additionalProperties": { "$ref": "#/$defs/tier" }
         },
         "tool_targets": {
-          "description": "Per tool: argument names that hold recipients or targets (prompt-injection rule).",
+          "description": "Per tool: argument names that hold recipients or targets (prompt-injection rule). Dotted names address nested arguments (body.message.toRecipients).",
           "type": "object",
           "additionalProperties": {
             "type": "array",
@@ -87,13 +97,26 @@
             "uniqueItems": true
           }
         },
+        "arg_tiers": {
+          "description": "Per tool: raise the tier when an argument is set ('arg') or equals a value ('arg=value'). Dotted names address nested arguments. Only raises, never lowers.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_.-]*(=.+)?$" },
+            "additionalProperties": { "$ref": "#/$defs/tier" }
+          }
+        },
         "max_data_class": { "$ref": "#/$defs/dataClass" },
         "notes": { "type": "string" }
       },
       "allOf": [
         {
           "if": { "properties": { "transport": { "const": "stdio" } } },
-          "then": { "required": ["command"], "not": { "required": ["url"] } }
+          "then": {
+            "required": ["command", "version"],
+            "not": { "anyOf": [{ "required": ["url"] }, { "required": ["oauth"] }] }
+          }
         },
         {
           "if": { "properties": { "transport": { "const": "http" } } },
