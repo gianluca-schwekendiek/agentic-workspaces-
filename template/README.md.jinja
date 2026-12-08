@@ -45,6 +45,34 @@ copier update --trust
 Die Antworten liegen in `.copier-answers.yml` – nicht von Hand bearbeiten.
 `.env` und `models.local.yaml` werden bei Updates nicht überschrieben.
 
+## Einrichtung (Windows 11)
+
+Einmalig PowerShell 7 installieren (die Skripte setzen sie voraus):
+
+```powershell
+winget install --id Microsoft.PowerShell --exact --version 7.6.10.0
+```
+
+Dann in PowerShell 7 im Workspace:
+
+```powershell
+./scripts/setup.ps1            # fragt vor jeder Änderung; -WhatIf: Trockenlauf
+./scripts/doctor.ps1           # prüft Werkzeuge, Adapter, Secrets, Ollama
+```
+
+`setup.ps1 -PullModels` lädt zusätzlich die Modelle lokaler Ollama-Profile.
+Versionen stehen in `scripts/bootstrap.psd1`.
+{%- if adapter_claude_code %}
+
+Claude Code mit Modellprofil starten (Profile aus `models.yaml`,
+lokale Anpassungen in `models.local.yaml`):
+
+```powershell
+./scripts/start-claude.ps1 -List
+./scripts/start-claude.ps1 -ModelProfile local
+```
+{%- endif %}
+
 ## Adapter erzeugen
 
 Nach Änderungen an `AGENTS.md`, `agents/`, `skills/`, `mcp/`, `policies/` oder

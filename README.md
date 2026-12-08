@@ -5,8 +5,9 @@ Workspaces unter Windows 11. Aus diesem öffentlichen Template werden
 spezialisierte (in der Regel private) Workspace-Repos erzeugt und per
 `copier update` aktuell gehalten.
 
-> **Status:** Phase P2 – neutraler Kern und Tooling (`tools/policy`,
-> `tools/sync`). Windows-Bootstrap, CI und Packs folgen in P3–P5.
+> **Status:** Phase P3 – neutraler Kern, Tooling (`tools/policy`,
+> `tools/sync`) und Windows-Bootstrap (`scripts/`). CI und Packs folgen in
+> P4–P5.
 
 ## Grundprinzipien
 

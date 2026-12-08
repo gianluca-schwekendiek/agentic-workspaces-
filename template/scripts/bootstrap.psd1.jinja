@@ -1,0 +1,95 @@
+# Rendered by Copier from scripts/bootstrap.psd1.jinja (ADR-015).
+# Versions are exact winget pins; MinVersion is what doctor.ps1 requires.
+# Required = $false: missing tool is a warning, not an error.
+@{
+    Tools = @(
+        @{
+            Name       = 'PowerShell 7'
+            WingetId   = 'Microsoft.PowerShell'
+            Version    = '7.6.10.0'
+            MinVersion = '7.6.0'
+            Required   = $true
+            Detect     = 'pwsh'
+            Purpose    = 'Runs the workspace scripts'
+        }
+        @{
+            Name        = 'Git'
+            WingetId    = 'Git.Git'
+            Version     = '2.56.1.2'
+            Required    = $true
+            Command     = 'git'
+            VersionArgs = @('--version')
+            Purpose     = 'Version control; Git Bash for Claude Code'
+        }
+        @{
+            Name        = 'uv'
+            WingetId    = 'astral-sh.uv'
+            Version     = '0.13.13'
+            Required    = $true
+            Command     = 'uv'
+            VersionArgs = @('--version')
+            Purpose     = 'Python, tools/policy, tools/sync'
+        }
+{%- if adapter_claude_code %}
+        @{
+            Name        = 'Claude Code'
+            WingetId    = 'Anthropic.ClaudeCode'
+            Version     = '2.1.334'
+            MinVersion  = '2.1.295'
+            Required    = $true
+            Command     = 'claude'
+            VersionArgs = @('--version')
+            Purpose     = 'Harness; 2.1.295+ for hook onFailure (ADR-014)'
+        }
+{%- endif %}
+{%- if local_runtime == 'ollama' %}
+        @{
+            Name        = 'Ollama'
+            WingetId    = 'Ollama.Ollama'
+            Version     = '0.40.21'
+            MinVersion  = '0.14.0'
+            Required    = $true
+            Command     = 'ollama'
+            VersionArgs = @('--version')
+            Purpose     = 'Local models; 0.14.0+ for the Anthropic API (ADR-007)'
+        }
+{%- endif %}
+        @{
+            Name        = 'Node.js LTS'
+            WingetId    = 'OpenJS.NodeJS.LTS'
+            Version     = '26.14.0'
+            Required    = $false
+            Command     = 'node'
+            VersionArgs = @('--version')
+            Purpose     = 'npx-based MCP servers (packs)'
+        }
+        @{
+            Name     = 'Obsidian'
+            WingetId = 'Obsidian.Obsidian'
+            Version  = '1.15.1'
+            Required = $false
+            Detect   = 'file'
+            Paths    = @(
+                '%LOCALAPPDATA%\Programs\Obsidian\Obsidian.exe'
+                '%ProgramFiles%\Obsidian\Obsidian.exe'
+            )
+            Purpose  = 'Editor for the knowledge vault'
+        }
+    )
+
+    Copier = @{
+        Version = '9.19.1'
+    }
+
+    Workspace = @{
+        AdapterClaudeCode = ${{ 'true' if adapter_claude_code else 'false' }}
+        LocalRuntime      = '{{ local_runtime }}'
+{%- if knowledge_location == 'external' %}
+        KnowledgePath     = '{{ knowledge_path | replace("'", "''") }}'
+{%- else %}
+        KnowledgePath     = 'knowledge'
+{%- endif %}
+        # Hook latency above this is reported as a warning (assumption, ADR-012).
+        HookWarnSeconds   = 2
+    }
+}
