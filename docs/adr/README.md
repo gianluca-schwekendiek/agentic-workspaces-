@@ -22,3 +22,5 @@ Status-Werte: `vorgeschlagen`, `akzeptiert`, `abgelöst durch ADR-xxx`.
 | [ADR-015](ADR-015-windows-bootstrap.md) | Windows-Bootstrap (`setup.ps1`, `doctor.ps1`) | vorgeschlagen |
 | [ADR-016](ADR-016-modellprofile-aktivieren.md) | Aktivierung von Modellprofilen für Claude Code | vorgeschlagen |
 | [ADR-017](ADR-017-ci-und-hooks.md) | CI und lokale Git-Hooks | vorgeschlagen |
+| [ADR-018](ADR-018-packs-mcp-auswahl.md) | Packs: Format und Auswahl der MCP-Server | vorgeschlagen |
+| [ADR-019](ADR-019-argumentregeln.md) | Argumentregeln und verschachtelte Ziele in der Policy | vorgeschlagen |

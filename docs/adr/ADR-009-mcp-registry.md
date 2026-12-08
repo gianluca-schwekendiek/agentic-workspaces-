@@ -35,3 +35,5 @@ Variante A. Schema in `mcp/servers.schema.json` (JSON Schema 2020-12):
 - Server-Namen sind global eindeutig; Kollision zwischen Kern und Pack ist
   ein Fehler.
 - Kern-Registry ist in P1 leer; Server kommen mit den Packs (P5).
+- Ergänzt in P5: `${VAR:-default}`, `version` nur für `stdio` Pflicht,
+  `oauth` (ADR-018); `arg_tiers` und Punkt-Pfade in `tool_targets` (ADR-019).
