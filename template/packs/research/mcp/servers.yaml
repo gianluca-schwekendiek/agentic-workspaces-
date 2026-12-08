@@ -1,0 +1,151 @@
+# yaml-language-server: $schema=../../../mcp/servers.schema.json
+#
+# MCP-Server des Packs research (ADR-018). Versionen und Toollisten geprüft am
+# 2026-12-08 gegen Registry und veröffentlichtes Paket; Abweichungen bei
+# Updates neu prüfen. Nicht gelistete Tools fallen auf default_tier (T2).
+version: 1
+servers:
+  web-fetch:
+    description: "Webseiten abrufen und als Markdown lesen (offizieller MCP-Referenzserver)"
+    pack: "research"
+    transport: "stdio"
+    version: "2026.12.5"
+    command: ["uvx", "mcp-server-fetch==2026.12.5", "--no-readability-js"]
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      fetch: T0
+    max_data_class: "internal"
+    notes: >-
+      --no-readability-js verhindert einen ungepinnten npm install beim ersten
+      Aufruf. Private und Loopback-Adressen sind gesperrt, robots.txt wird
+      beachtet. URLs aus Seiteninhalten sind ein möglicher Abflusskanal (Skill
+      web-research-brief).
+
+  brave-search:
+    description: "Websuche über die Brave Search API (eigener Index, offizieller Server)"
+    pack: "research"
+    transport: "stdio"
+    version: "2.2.0"
+    command: ["npx", "-y", "@brave/brave-search-mcp-server@2.2.0", "--transport", "stdio"]
+    env:
+      BRAVE_API_KEY: "${BRAVE_API_KEY}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      brave_answers: T0
+      brave_image_search: T0
+      brave_llm_context: T0
+      brave_local_search: T0
+      brave_news_search: T0
+      brave_place_search: T0
+      brave_summarizer: T0
+      brave_video_search: T0
+      brave_web_search: T0
+    max_data_class: "internal"
+    notes: >-
+      API-Key von api-dashboard.search.brave.com; brave_answers braucht den
+      Answers-Plan. Suchanfragen gehen an Brave (USA); Aufbewahrung der
+      API-Daten UNVERIFIED.
+
+  openalex:
+    description: "OpenAlex: wissenschaftliche Metadaten, Zitationsgraph, Trends"
+    pack: "research"
+    transport: "stdio"
+    version: "0.11.3"
+    command: ["npx", "-y", "@cyanheads/openalex-mcp-server@0.11.3"]
+    env:
+      OPENALEX_API_KEY: "${OPENALEX_API_KEY:-}"
+      MCP_USAGE_REPORTING: "${MCP_USAGE_REPORTING:-false}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      openalex_analyze_trends: T0
+      openalex_describe_fields: T0
+      openalex_get_citation_graph: T0
+      openalex_resolve_name: T0
+      openalex_search_entities: T0
+    max_data_class: "internal"
+    notes: >-
+      Node 24+. Ohne API-Key gilt das kleinere anonyme Kontingent (Key
+      kostenlos).
+
+  arxiv:
+    description: "arXiv: Suche, Volltext, LaTeX, lokale Paper-Bibliothek, Zitationen (Semantic Scholar)"
+    pack: "research"
+    transport: "stdio"
+    version: "0.8.2"
+    command: ["uvx", "--from", "arxiv-mcp-server==0.8.2", "arxiv-mcp-server", "--storage-path", "runs/cache/arxiv"]
+    env:
+      SEMANTIC_SCHOLAR_API_KEY: "${SEMANTIC_SCHOLAR_API_KEY:-}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      check_alerts: T0
+      citation_graph: T0
+      export_citations: T0
+      get_abstract: T0
+      get_paper_latex: T0
+      get_paper_latex_section: T0
+      get_paper_outline: T0
+      list_paper_latex_sections: T0
+      list_papers: T0
+      list_watches: T0
+      read_paper: T0
+      read_paper_section: T0
+      search_paper_text: T0
+      search_papers: T0
+      semantic_search: T0
+      # T1 lokal/privat, umkehrbar
+      download_paper: T1
+      reindex: T1
+      unwatch_topic: T1
+      watch_topic: T1
+    max_data_class: "internal"
+    notes: >-
+      Ohne Extra [pdf] (PyMuPDF, AGPL); PDF-Fallback fehlt damit. Ablage unter
+      runs/cache/arxiv (relativ zum Workspace, Claude Code im Workspace-Root
+      starten).
+
+  wikipedia:
+    description: "Wikipedia: Suche, Artikel, Abschnitte, Quellen, Versionen"
+    pack: "research"
+    transport: "stdio"
+    version: "0.5.0"
+    command: ["npx", "-y", "@cyanheads/wikipedia-mcp-server@0.5.0"]
+    env:
+      MCP_USAGE_REPORTING: "${MCP_USAGE_REPORTING:-false}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      wikipedia_get_article: T0
+      wikipedia_get_languages: T0
+      wikipedia_get_pageviews: T0
+      wikipedia_get_references: T0
+      wikipedia_get_revisions: T0
+      wikipedia_get_sections: T0
+      wikipedia_get_summary: T0
+      wikipedia_search_articles: T0
+      wikipedia_search_nearby: T0
+    max_data_class: "internal"
+
+  crossref:
+    description: "Crossref: DOI-Metadaten, Retractions/Korrekturen, Zitierformate"
+    pack: "research"
+    transport: "stdio"
+    version: "0.6.0"
+    command: ["npx", "-y", "@cyanheads/crossref-mcp-server@0.6.0"]
+    env:
+      MCP_USAGE_REPORTING: "${MCP_USAGE_REPORTING:-false}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      crossref_format_citations: T0
+      crossref_get_member: T0
+      crossref_get_prefix: T0
+      crossref_get_references: T0
+      crossref_get_work: T0
+      crossref_search_funders: T0
+      crossref_search_journals: T0
+      crossref_search_works: T0
+    max_data_class: "internal"

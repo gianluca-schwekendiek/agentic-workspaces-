@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=../../../mcp/servers.schema.json
+#
+# MCP-Server des Packs qa-frontend (ADR-018). Versionen und Toollisten geprüft am
+# 2026-12-08 gegen Registry und veröffentlichtes Paket; Abweichungen bei
+# Updates neu prüfen. Nicht gelistete Tools fallen auf default_tier (T2).
+version: 1
+servers:
+  qa-playwright:
+    description: "Playwright: Webapp im isolierten Edge-Profil bedienen und prüfen"
+    pack: "qa-frontend"
+    transport: "stdio"
+    version: "0.0.86"
+    command: ["npx", "-y", "@playwright/mcp@0.0.86", "--isolated", "--browser", "msedge", "--headless", "--output-dir", "runs/qa/playwright", "--caps", "testing,devtools,network", "--no-webmcp", "--redact-url-params", "access_token,id_token,code,token", "--console-level", "info"]
+    env:
+      PLAYWRIGHT_MCP_ALLOWED_ORIGINS: "${QA_ALLOWED_ORIGINS:-http://localhost:3000;http://127.0.0.1:3000}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      browser_annotate: T0
+      browser_console_messages: T0
+      browser_find: T0
+      browser_generate_locator: T0
+      browser_hide_highlight: T0
+      browser_highlight: T0
+      browser_network_request: T0
+      browser_network_requests: T0
+      browser_route_list: T0
+      browser_snapshot: T0
+      browser_verify_element_visible: T0
+      browser_verify_list_visible: T0
+      browser_verify_text_visible: T0
+      browser_verify_value: T0
+      browser_wait_for: T0
+      # T1 lokal/privat, umkehrbar
+      browser_close: T1
+      browser_emulate_media: T1
+      browser_hover: T1
+      browser_navigate_back: T1
+      browser_network_state_set: T1
+      browser_resize: T1
+      browser_resume: T1
+      browser_route: T1
+      browser_start_recording: T1
+      browser_start_tracing: T1
+      browser_start_video: T1
+      browser_stop_recording: T1
+      browser_stop_tracing: T1
+      browser_stop_video: T1
+      browser_take_screenshot: T1
+      browser_unroute: T1
+      browser_video_chapter: T1
+      browser_video_hide_actions: T1
+      browser_video_show_actions: T1
+      # T2 extern wirksam (Rückfrage)
+      browser_click: T2
+      browser_drag: T2
+      browser_drop: T2
+      browser_evaluate: T2
+      browser_file_upload: T2
+      browser_fill_form: T2
+      browser_handle_dialog: T2
+      browser_navigate: T2
+      browser_press_key: T2
+      browser_select_option: T2
+      browser_tabs: T2
+      browser_type: T2
+      # T3 verboten
+      browser_run_code_unsafe: T3
+    tool_targets:
+      browser_drop: ["paths"]
+      browser_file_upload: ["paths"]
+      browser_navigate: ["url"]
+      browser_tabs: ["url"]
+    max_data_class: "internal"
+    notes: >-
+      --allowed-origins (hier per Umgebungsvariable) ist laut Playwright keine
+      Sicherheitsgrenze; Navigation ist deshalb T2. Kein vision-Cap
+      (Koordinaten-Klicks), kein storage-Cap (Session-Tokens). Namen der
+      optionalen Cap-Tools teils UNVERIFIED; nicht passende Namen fallen auf
+      T2.
+
+  qa-devtools:
+    description: "Chrome DevTools: Performance-Traces, Lighthouse, Konsole, Netzwerk (ohne Eingabe-Tools)"
+    pack: "qa-frontend"
+    transport: "stdio"
+    version: "1.15.0"
+    command: ["npx", "-y", "chrome-devtools-mcp@1.15.0", "--isolated", "--headless", "--no-usage-statistics", "--no-performance-crux", "--category-input=false", "--allowedUrlPattern", "http://localhost:*/*", "--allowedUrlPattern", "http://127.0.0.1:*/*", "--redactNetworkHeaders"]
+    env:
+      CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS: "${CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS:-1}"
+      CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS: "${CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS:-1}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      get_console_message: T0
+      get_css_styles: T0
+      get_network_request: T0
+      list_console_messages: T0
+      list_network_requests: T0
+      list_pages: T0
+      performance_analyze_insight: T0
+      take_snapshot: T0
+      wait_for: T0
+      # T1 lokal/privat, umkehrbar
+      close_page: T1
+      emulate: T1
+      hover: T1
+      lighthouse_audit: T1
+      mock_network: T1
+      performance_start_trace: T1
+      performance_stop_trace: T1
+      remove_network_mock: T1
+      resize_page: T1
+      screencast_start: T1
+      screencast_stop: T1
+      select_page: T1
+      set_logpoints: T1
+      take_heapsnapshot: T1
+      take_screenshot: T1
+      # T2 extern wirksam (Rückfrage)
+      click: T2
+      click_at: T2
+      drag: T2
+      evaluate_script: T2
+      fill: T2
+      fill_form: T2
+      handle_dialog: T2
+      navigate_page: T2
+      new_page: T2
+      press_key: T2
+      type_text: T2
+      upload_file: T2
+      # T3 verboten
+      execute_3p_developer_tool: T3
+      execute_webmcp_tool: T3
+      get_os_app_state: T3
+      install_extension: T3
+      install_pwa: T3
+      launch_pwa: T3
+      list_3p_developer_tools: T3
+      list_extensions: T3
+      list_webmcp_tools: T3
+      reload_extension: T3
+      trigger_extension_action: T3
+      uninstall_extension: T3
+      uninstall_pwa: T3
+    tool_targets:
+      navigate_page: ["url"]
+      new_page: ["url"]
+      upload_file: ["filePaths"]
+    max_data_class: "internal"
+    notes: >-
+      Braucht installiertes Chrome; --allowedUrlPattern ab Chrome 149.
+      --no-performance-crux verhindert, dass Trace-URLs an Googles CrUX-API
+      gehen. Eingabe-Tools sind abgeschaltet; Bedienung läuft über
+      qa-playwright.
+
+  qa-axe:
+    description: "axe-core: WCAG-Audit einer URL (eigener Headless-Chrome)"
+    pack: "qa-frontend"
+    transport: "stdio"
+    version: "1.1.1"
+    command: ["npx", "-y", "a11y-mcp@1.1.1"]
+    default_tier: "T2"
+    tool_tiers:
+      # T2 extern wirksam (Rückfrage)
+      audit_webpage: T2
+      get_summary: T2
+    tool_targets:
+      audit_webpage: ["url"]
+      get_summary: ["url"]
+    max_data_class: "internal"
+    notes: >-
+      Community-Server (MPL-2.0); blockiert LAN-Adressen, prüft also kein
+      internes Staging. Verhalten unter Windows UNVERIFIED.

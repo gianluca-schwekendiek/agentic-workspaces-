@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=../../../mcp/servers.schema.json
+#
+# MCP-Server des Packs jobs (ADR-018). Versionen und Toollisten geprüft am
+# 2026-12-08 gegen Registry und veröffentlichtes Paket; Abweichungen bei
+# Updates neu prüfen. Nicht gelistete Tools fallen auf default_tier (T2).
+version: 1
+servers:
+  ba-jobsuche:
+    description: "Jobsuche der Bundesagentur für Arbeit (Stellenangebote, Arbeitgeber, Marktlage)"
+    pack: "jobs"
+    transport: "stdio"
+    version: "0.10.0"
+    command: ["npx", "-y", "@maschinenlesbar.org/jobsuche-mcp@0.10.0"]
+    env:
+      JOBSUCHE_API_KEY: "${JOBSUCHE_API_KEY:-}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      findJobs: T0
+      getJob: T0
+      scanMarket: T0
+      searchJobs: T0
+      watchEmployer: T0
+    max_data_class: "internal"
+    notes: >-
+      AGPL-3.0, junges Projekt (ein Maintainer). Ohne Key wird der öffentliche
+      BA-Key beim ersten Aufruf von GitHub geladen. BA-Nutzungsbedingungen:
+      nur zur Stellensuche, keine Weitergabe der Daten. Nie Lebenslaufinhalte
+      senden.
+
+  ba-entgeltatlas:
+    description: "Entgeltatlas der Bundesagentur für Arbeit (Gehaltsmedian und Quartile)"
+    pack: "jobs"
+    transport: "stdio"
+    version: "0.10.0"
+    command: ["npx", "-y", "@maschinenlesbar.org/entgeltatlas-mcp@0.10.0"]
+    env:
+      ENTGELTATLAS_API_KEY: "${ENTGELTATLAS_API_KEY:-}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      comparePay: T0
+      findCodes: T0
+      lookupPay: T0
+    max_data_class: "internal"
+
+  jobspy:
+    description: "JobSpy: Stellen von Indeed, LinkedIn, Glassdoor u. a. (Scraping)"
+    pack: "jobs"
+    transport: "stdio"
+    version: "1.5.0"
+    command: ["uvx", "mcp-jobspy==1.5.0"]
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      get_job_details: T0
+      search_jobs: T0
+    arg_tiers:
+      search_jobs:
+        "save_to": T2
+        "user_agent": T2
+        "proxies": T3
+        "ca_cert": T3
+    max_data_class: "internal"
+    notes: >-
+      Scraping verstößt gegen die AGB von LinkedIn, Indeed und Glassdoor: nur
+      persönliche Nutzung. Ergebnisse können Recruiter-Kontaktdaten enthalten
+      (nur im privaten Vault ablegen). save_to schreibt an beliebige Pfade,
+      daher Rückfrage.

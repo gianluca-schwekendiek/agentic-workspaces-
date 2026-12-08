@@ -1,0 +1,174 @@
+# yaml-language-server: $schema=../../../mcp/servers.schema.json
+#
+# MCP-Server des Packs power-automate (ADR-018). Versionen und Toollisten geprüft am
+# 2026-12-08 gegen Registry und veröffentlichtes Paket; Abweichungen bei
+# Updates neu prüfen. Nicht gelistete Tools fallen auf default_tier (T2).
+version: 1
+servers:
+  pa-flowagent:
+    description: "Power Automate (offizieller FlowAgent): Cloud-Flows bauen, debuggen, ausführen"
+    pack: "power-automate"
+    transport: "stdio"
+    version: "3.2.15"
+    command: ["node", ".agentic/vendor/power-automate/mcp.mjs"]
+    env:
+      FLOWAGENT_TELEMETRY: "${FLOWAGENT_TELEMETRY:-off}"
+      POWER_PLATFORM_SKILLS_TELEMETRY: "${POWER_PLATFORM_SKILLS_TELEMETRY:-off}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      diagnose_run: T0
+      doctor: T0
+      get_backup: T0
+      get_connector: T0
+      get_current_env: T0
+      get_current_flow: T0
+      get_expression_help: T0
+      get_flow: T0
+      get_flow_context: T0
+      get_operation_details: T0
+      get_past_trigger_inputs: T0
+      get_run_action_content: T0
+      get_run_action_repetitions: T0
+      get_run_actions: T0
+      get_run_details: T0
+      get_run_history: T0
+      list_accounts: T0
+      list_backups: T0
+      list_connections: T0
+      list_connectors: T0
+      list_datasets: T0
+      list_desktop_flows: T0
+      list_environments: T0
+      list_flows: T0
+      list_machine_groups: T0
+      list_tables: T0
+      list_templates: T0
+      list_trigger_emulators: T0
+      preflight_flow: T0
+      preview_update: T0
+      resolve_entity: T0
+      resolve_environment: T0
+      resolve_params: T0
+      resolve_refs: T0
+      scaffold_flow: T0
+      search_operations: T0
+      test_connection: T0
+      validate_flow: T0
+      whoami: T0
+      # T1 lokal/privat, umkehrbar
+      clear_current_flow: T1
+      reconnect: T1
+      set_current_env: T1
+      set_current_flow: T1
+      switch_account: T1
+      # T2 extern wirksam (Rückfrage)
+      cancel_all_runs: T2
+      cancel_run: T2
+      copy_flow: T2
+      create_flow: T2
+      delete_connection: T2
+      delete_flow: T2
+      disable_flow: T2
+      edit_flow: T2
+      fix_connection: T2
+      invoke_operation: T2
+      pick_or_create_connection: T2
+      publish_flow: T2
+      restore_backup: T2
+      resubmit_run: T2
+      run_desktop_flow: T2
+      run_flow: T2
+      smoke_test: T2
+      update_flow: T2
+    tool_targets:
+      copy_flow: ["targetEnv", "flow"]
+      create_flow: ["env"]
+      delete_connection: ["connector", "connection"]
+      delete_flow: ["env", "flow"]
+      edit_flow: ["env", "flow"]
+      invoke_operation: ["connector", "operation"]
+      publish_flow: ["env", "flow"]
+      run_desktop_flow: ["flow", "machineGroup"]
+      run_flow: ["env", "flow"]
+      update_flow: ["env", "flow"]
+    arg_tiers:
+      delete_flow:
+        "forceManaged": T3
+      disable_flow:
+        "forceManaged": T3
+      edit_flow:
+        "forceManaged": T3
+      publish_flow:
+        "forceManaged": T3
+      update_flow:
+        "forceManaged": T3
+    max_data_class: "personal"
+    notes: >-
+      Bundle aus microsoft/power-platform-skills (MIT) am Commit b5438416,
+      lädt setup.ps1 mit SHA256-Prüfung nach .agentic/vendor/ (ADR-018).
+      Anmeldung über Azure CLI (az login --allow-no-subscriptions) mit dem
+      Entra-Konto. forceManaged ist verboten.
+
+  dataverse:
+    description: "Dataverse (offizieller Server): Tabellen und Datensätze abfragen und ändern"
+    pack: "power-automate"
+    transport: "stdio"
+    version: "1.0.100"
+    command: ["npx", "-y", "@microsoft/dataverse@1.0.100", "mcp", "${DATAVERSE_URL}"]
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      describe: T0
+      file_download: T0
+      read_query: T0
+      search: T0
+      search_data: T0
+      # T2 extern wirksam (Rückfrage)
+      commit_file_upload: T2
+      create_record: T2
+      create_table: T2
+      delete_record: T2
+      delete_skill: T2
+      delete_table: T2
+      init_file_upload: T2
+      invoke_api: T2
+      update_record: T2
+      update_table: T2
+      upsert_skill: T2
+    max_data_class: "personal"
+    notes: >-
+      DATAVERSE_URL = https://<org>.crm.dynamics.com. Voraussetzungen:
+      Admin-Consent, Dataverse-MCP im Admin Center aktiv, Client 'Dataverse
+      CLI' erlaubt. Aufrufe verbrauchen Copilot Credits (search_data nach
+      Nutzung). Argumentnamen UNVERIFIED.
+
+  pac-cli:
+    description: "Power Platform CLI (MCP-Modus): ALM, Lösungen, Umgebungen"
+    pack: "power-automate"
+    transport: "stdio"
+    version: "2.16.1"
+    command: ["dnx", "Microsoft.PowerApps.CLI.Tool@2.16.1", "--yes", "copilot", "mcp", "--run"]
+    env:
+      PAC_CLI_TELEMETRY_OPTOUT: "${PAC_CLI_TELEMETRY_OPTOUT:-true}"
+    default_tier: "T2"
+    max_data_class: "personal"
+    notes: >-
+      Braucht .NET 10 SDK (dnx); nicht von setup.ps1 installiert. Tools werden
+      je PAC-Verb dynamisch erzeugt, Namen UNVERIFIED: daher alles T2
+      (Rückfrage). Pin-Syntax Paket@Version für dnx UNVERIFIED.
+
+  mslearn:
+    description: "Microsoft Learn: Doku- und Codebeispielsuche (remote, ohne Anmeldung)"
+    pack: "power-automate"
+    transport: "http"
+    url: "https://learn.microsoft.com/api/mcp"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      microsoft_code_sample_search: T0
+      microsoft_docs_fetch: T0
+      microsoft_docs_search: T0
+    max_data_class: "public"
+    notes: >-
+      Remote-Dienst ohne pinnbare Version; neue Tools fallen auf T2.

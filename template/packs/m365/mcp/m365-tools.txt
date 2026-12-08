@@ -1,0 +1,5 @@
+# --enabled-tools-file für @softeria/ms-365-mcp-server (ADR-018).
+# Eine Regex; Kommentarzeilen werden ignoriert. Blendet die T3-Tools aus
+# (Mailregeln, Webhooks, Kalenderfreigaben, Gruppen/Teams-Verwaltung,
+# generische Aufrufe). Die Policy verbietet sie zusätzlich.
+^(?!(add-group-member|add-group-owner|add-team-member|create-channel-tab|create-custom-emoji|create-group|create-mail-rule|create-my-calendar-permission|create-subscription|create-team-channel|delete-group|delete-team-channel|execute-tool|graph-batch|reauthorize-subscription|remove-group-member|remove-group-owner|remove-team-member|update-group|update-mail-rule|update-my-calendar-permission|update-place|update-subscription|update-team-channel)$).*

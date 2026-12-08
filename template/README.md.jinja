@@ -31,7 +31,7 @@ Aktive Packs:
   ("m365", pack_m365),
   ("google-workspace", pack_google_workspace),
 ] if active %}
-- `{{ name }}`
+- [`{{ name }}`](packs/{{ name }}/README.md)
 {%- else %}
 - keine
 {%- endfor %}
@@ -73,12 +73,22 @@ lokale Anpassungen in `models.local.yaml`):
 ./scripts/start-claude.ps1 -List
 ./scripts/start-claude.ps1 -ModelProfile local
 ```
+
+`start-claude.ps1` gibt Werte aus `.env` für die in `.mcp.json` genutzten
+Variablen an Claude Code weiter (Claude Code liest `.env` nicht) und startet
+es im Workspace-Root. Beim ersten Start fragt Claude Code, ob die
+MCP-Server aus `.mcp.json` verwendet werden dürfen.
+{%- endif %}
+{%- if pack_research or pack_jobs or pack_qa_frontend or pack_computer_use or pack_power_automate or pack_marketing or pack_m365 or pack_google_workspace %}
+
+Packs: Variablen je Pack stehen in `.env.example`; Anmeldung und Risiken im
+`README.md` des Packs. `doctor.ps1` meldet fehlende Pflicht-Variablen.
 {%- endif %}
 
 ## Adapter erzeugen
 
-Nach Änderungen an `AGENTS.md`, `agents/`, `skills/`, `mcp/`, `policies/` oder
-`models.yaml`:
+Nach Änderungen an `AGENTS.md`, `agents/`, `skills/`, `mcp/`, `packs/`,
+`policies/` oder `models.yaml`:
 
 ```bash
 uv run --frozen agentic-sync

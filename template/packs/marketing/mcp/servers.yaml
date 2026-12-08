@@ -1,0 +1,238 @@
+# yaml-language-server: $schema=../../../mcp/servers.schema.json
+#
+# MCP-Server des Packs marketing (ADR-018). Versionen und Toollisten geprüft am
+# 2026-12-08 gegen Registry und veröffentlichtes Paket; Abweichungen bei
+# Updates neu prüfen. Nicht gelistete Tools fallen auf default_tier (T2).
+version: 1
+servers:
+  ga4:
+    description: "Google Analytics 4 (offizieller Server): Berichte, Echtzeit, Funnels; nur lesend"
+    pack: "marketing"
+    transport: "stdio"
+    version: "1.1.1"
+    command: ["uvx", "analytics-mcp==1.1.1"]
+    env:
+      GOOGLE_APPLICATION_CREDENTIALS: "${GA4_CREDENTIALS_FILE:-}"
+      GOOGLE_CLOUD_PROJECT: "${GA4_QUOTA_PROJECT:-}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      get_account_summaries: T0
+      get_custom_dimensions_and_metrics: T0
+      get_property_details: T0
+      list_google_ads_links: T0
+      list_key_events: T0
+      list_property_annotations: T0
+      run_conversions_report: T0
+      run_funnel_report: T0
+      run_realtime_report: T0
+      run_report: T0
+      # T2 extern wirksam (Rückfrage)
+      create_custom_dimension: T2
+      create_key_event: T2
+      create_property_annotation: T2
+    max_data_class: "internal"
+    notes: >-
+      Schreibtools erscheinen nur mit --allow-write (nicht gesetzt). Anmeldung
+      über Application Default Credentials (gcloud auth application-default
+      login mit Scope analytics.readonly).
+
+  gsc:
+    description: "Google Search Console: Suchanalyse, Indexierung, Sitemaps"
+    pack: "marketing"
+    transport: "stdio"
+    version: "0.4.2"
+    command: ["uvx", "mcp-search-console==0.4.2"]
+    env:
+      GSC_OAUTH_CLIENT_SECRETS_FILE: "${GSC_OAUTH_CLIENT_SECRETS_FILE:-}"
+      GSC_CREDENTIALS_PATH: "${GSC_CREDENTIALS_PATH:-}"
+      GSC_ALLOW_DESTRUCTIVE: "${GSC_ALLOW_DESTRUCTIVE:-false}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      batch_url_inspection: T0
+      check_indexing_issues: T0
+      compare_search_periods: T0
+      get_advanced_search_analytics: T0
+      get_capabilities: T0
+      get_performance_overview: T0
+      get_search_analytics: T0
+      get_search_by_page_query: T0
+      get_site_details: T0
+      get_sitemap_details: T0
+      get_sitemaps: T0
+      inspect_url_enhanced: T0
+      list_properties: T0
+      list_sitemaps_enhanced: T0
+      manage_sitemaps: T0
+      # T1 lokal/privat, umkehrbar
+      reauthenticate: T1
+      # T2 extern wirksam (Rückfrage)
+      add_site: T2
+      delete_site: T2
+      delete_sitemap: T2
+      submit_sitemap: T2
+      # T3 verboten
+      get_creator_info: T3
+    tool_targets:
+      add_site: ["site_url"]
+      delete_site: ["site_url"]
+      delete_sitemap: ["site_url", "sitemap_url"]
+      submit_sitemap: ["site_url", "sitemap_url"]
+    arg_tiers:
+      manage_sitemaps:
+        "action=submit": T2
+        "action=delete": T2
+    max_data_class: "internal"
+    notes: >-
+      Community-Server (Google hat keinen offiziellen). Mit
+      GSC_ALLOW_DESTRUCTIVE=false nur Scope webmasters.readonly.
+      get_creator_info ist Eigenwerbung des Autors (T3).
+
+  mailchimp:
+    description: "Mailchimp: Zielgruppen, Kampagnen, Berichte; Versand nur nach Rückfrage"
+    pack: "marketing"
+    transport: "stdio"
+    version: "0.7.0"
+    command: ["npx", "-y", "@cyanheads/mailchimp-mcp-server@0.7.0"]
+    env:
+      MAILCHIMP_API_KEY: "${MAILCHIMP_API_KEY}"
+      MCP_USAGE_REPORTING: "${MCP_USAGE_REPORTING:-false}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      mailchimp_account: T0
+      mailchimp_assets: T0
+      mailchimp_audience_overview: T0
+      mailchimp_audiences: T0
+      mailchimp_campaign_report: T0
+      mailchimp_campaigns: T0
+      mailchimp_files: T0
+      mailchimp_find_subscriber: T0
+      mailchimp_local_templates: T0
+      mailchimp_merge_fields: T0
+      mailchimp_playbook: T0
+      mailchimp_reports: T0
+      mailchimp_search: T0
+      mailchimp_segments: T0
+      mailchimp_subscribers: T0
+      mailchimp_templates: T0
+      # T2 extern wirksam (Rückfrage)
+      mailchimp_import_subscribers: T2
+      mailchimp_replicate_campaign: T2
+      mailchimp_send_campaign: T2
+      mailchimp_upsert_subscriber: T2
+    tool_targets:
+      mailchimp_import_subscribers: ["audienceId"]
+      mailchimp_replicate_campaign: ["audienceOverride", "testEmails"]
+      mailchimp_send_campaign: ["audienceId", "testEmails"]
+      mailchimp_upsert_subscriber: ["audienceId", "email"]
+    arg_tiers:
+      mailchimp_assets:
+        "operation=sync": T2
+        "operation=clear-cache": T1
+      mailchimp_audiences:
+        "operation=create": T2
+        "operation=update": T2
+        "operation=customize-signup-forms": T2
+      mailchimp_campaigns:
+        "operation=create": T2
+        "operation=update": T2
+        "operation=replicate": T2
+        "operation=set-content": T2
+        "operation=send-test": T2
+        "operation=send": T2
+        "operation=schedule": T2
+        "operation=delete": T2
+        "operation=cancel-send": T2
+        "operation=create-resend": T2
+        "operation=pause-rss": T2
+        "operation=resume-rss": T2
+      mailchimp_files:
+        "operation=upload": T2
+        "operation=update": T2
+        "operation=delete": T2
+      mailchimp_local_templates:
+        "operation=seed-from-mailchimp": T1
+      mailchimp_merge_fields:
+        "operation=create": T2
+        "operation=update": T2
+      mailchimp_segments:
+        "operation=create": T2
+        "operation=update": T2
+        "operation=delete": T2
+        "operation=batch-update-members": T2
+      mailchimp_subscribers:
+        "operation=update": T2
+        "operation=archive": T2
+        "operation=set-tags": T2
+        "operation=add-note": T2
+        "operation=update-note": T2
+        "operation=delete-note": T2
+      mailchimp_templates:
+        "operation=create": T2
+        "operation=update": T2
+        "operation=delete": T2
+    max_data_class: "personal"
+    notes: >-
+      Node 24+. Werkzeuge mit operation sind lesend T0, schreibende
+      Operationen T2 (arg_tiers, Werte aus dem Paket 0.7.0). Versand braucht
+      zusätzlich confirmSend.
+
+  dataforseo:
+    description: "DataForSEO: Keyword-, SERP- und Backlink-Daten (kostenpflichtig pro Aufruf)"
+    pack: "marketing"
+    transport: "stdio"
+    version: "3.1.4"
+    command: ["npx", "-y", "dataforseo-mcp-server@3.1.4"]
+    env:
+      DATAFORSEO_LOGIN: "${DATAFORSEO_LOGIN}"
+      DATAFORSEO_PASSWORD: "${DATAFORSEO_PASSWORD}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      docs_index: T0
+      docs_list_sections: T0
+      docs_search: T0
+      # T2 extern wirksam (Rückfrage)
+      api_request: T2
+    tool_targets:
+      api_request: ["path", "url"]
+    arg_tiers:
+      api_request:
+        "method=DELETE": T3
+        "method=PUT": T3
+    max_data_class: "internal"
+    notes: >-
+      Jeder api_request kostet Guthaben, daher T2 mit Pfad in der Rückfrage.
+
+  postiz:
+    description: "Postiz: Social-Media-Beiträge planen und auswerten (remote)"
+    pack: "marketing"
+    transport: "http"
+    url: "https://mcp.postiz.com/mcp"
+    headers:
+      Authorization: "Bearer ${POSTIZ_API_KEY}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      groupList: T0
+      integrationAnalyticsTool: T0
+      integrationList: T0
+      integrationSchema: T0
+      postAnalyticsTool: T0
+      postsListTool: T0
+      triggerTool: T0
+      # T2 extern wirksam (Rückfrage)
+      generateImageTool: T2
+      generateVideoOptions: T2
+      generateVideoTool: T2
+      postAttachmentsTool: T2
+      postSettingsTool: T2
+      schedulePostTool: T2
+      videoFunctionTool: T2
+    max_data_class: "public"
+    notes: >-
+      Remote-Dienst ohne pinnbare Version; Toolliste laut Hersteller-README
+      UNVERIFIED. Bild- und Videogenerierung verbraucht Credits. Self-Hosting
+      möglich (AGPL).

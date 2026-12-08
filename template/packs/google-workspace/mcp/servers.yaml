@@ -1,0 +1,162 @@
+# yaml-language-server: $schema=../../../mcp/servers.schema.json
+#
+# MCP-Server des Packs google-workspace (ADR-018). Versionen und Toollisten geprüft am
+# 2026-12-08 gegen Registry und veröffentlichtes Paket; Abweichungen bei
+# Updates neu prüfen. Nicht gelistete Tools fallen auf default_tier (T2).
+version: 1
+servers:
+  gws:
+    description: "Google Workspace/Gmail: Mail, Kalender, Drive, Docs, Sheets, Kontakte, Aufgaben"
+    pack: "google-workspace"
+    transport: "stdio"
+    version: "2.9.0"
+    command: ["uvx", "workspace-mcp==2.9.0", "--single-user", "--tool-tier", "extended", "--disabled-tools", "manage_gmail_filter", "--tools", "gmail", "calendar", "drive", "docs", "sheets", "contacts", "tasks"]
+    env:
+      GOOGLE_OAUTH_CLIENT_ID: "${GOOGLE_OAUTH_CLIENT_ID}"
+      GOOGLE_OAUTH_CLIENT_SECRET: "${GOOGLE_OAUTH_CLIENT_SECRET}"
+      USER_GOOGLE_EMAIL: "${USER_GOOGLE_EMAIL:-}"
+      WORKSPACE_MCP_DISABLE_LOCAL_FILES: "${WORKSPACE_MCP_DISABLE_LOCAL_FILES:-true}"
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      check_drive_file_public_access: T0
+      debug_table_structure: T0
+      generate_trigger_code: T0
+      get_contact: T0
+      get_contact_group: T0
+      get_doc_as_markdown: T0
+      get_doc_content: T0
+      get_drive_file_content: T0
+      get_drive_file_download_url: T0
+      get_drive_file_permissions: T0
+      get_drive_shareable_link: T0
+      get_events: T0
+      get_form: T0
+      get_form_response: T0
+      get_gmail_message_content: T0
+      get_gmail_messages_content_batch: T0
+      get_gmail_thread_content: T0
+      get_gmail_threads_content_batch: T0
+      get_messages: T0
+      get_presentation: T0
+      get_script_activity: T0
+      get_script_project: T0
+      get_script_version: T0
+      get_search_engine_info: T0
+      get_spreadsheet_info: T0
+      get_task: T0
+      get_task_list: T0
+      inspect_doc_structure: T0
+      list_calendars: T0
+      list_contact_groups: T0
+      list_contacts: T0
+      list_docs_in_folder: T0
+      list_document_comments: T0
+      list_drive_items: T0
+      list_form_responses: T0
+      list_gmail_filters: T0
+      list_gmail_labels: T0
+      list_presentation_comments: T0
+      list_script_deployments: T0
+      list_sheet_tables: T0
+      list_spaces: T0
+      list_spreadsheet_comments: T0
+      list_spreadsheets: T0
+      list_task_lists: T0
+      list_tasks: T0
+      query_freebusy: T0
+      read_sheet_values: T0
+      render_page_to_image: T0
+      search_contacts: T0
+      search_custom: T0
+      search_docs: T0
+      search_drive_files: T0
+      search_gmail_messages: T0
+      search_messages: T0
+      start_google_auth: T0
+      # T1 lokal/privat, umkehrbar
+      batch_modify_gmail_message_labels: T1
+      copy_drive_file: T1
+      create_doc: T1
+      create_drive_file: T1
+      create_drive_folder: T1
+      create_form: T1
+      create_presentation: T1
+      create_spreadsheet: T1
+      download_chat_attachment: T1
+      draft_gmail_message: T1
+      export_doc_to_pdf: T1
+      get_gmail_attachment_content: T1
+      import_to_google_doc: T1
+      import_to_google_sheets: T1
+      import_to_google_slides: T1
+      manage_contact: T1
+      manage_contact_group: T1
+      manage_contacts_batch: T1
+      manage_gmail_label: T1
+      manage_task: T1
+      manage_task_list: T1
+      modify_gmail_message_labels: T1
+      # T2 extern wirksam (Rückfrage)
+      append_table_rows: T2
+      batch_update_doc: T2
+      batch_update_form: T2
+      batch_update_presentation: T2
+      create_reaction: T2
+      create_sheet: T2
+      create_table_with_data: T2
+      find_and_replace_doc: T2
+      format_sheet_range: T2
+      insert_doc_elements: T2
+      insert_doc_image: T2
+      manage_calendar: T2
+      manage_conditional_formatting: T2
+      manage_doc_tab: T2
+      manage_document_comment: T2
+      manage_drive_access: T2
+      manage_event: T2
+      manage_focus_time: T2
+      manage_named_range: T2
+      manage_out_of_office: T2
+      manage_presentation_comment: T2
+      manage_sheet_tab: T2
+      manage_spreadsheet_comment: T2
+      modify_doc_text: T2
+      modify_sheet_values: T2
+      move_sheet_rows: T2
+      resize_sheet_dimensions: T2
+      send_gmail_message: T2
+      send_message: T2
+      set_drive_file_permissions: T2
+      set_publish_settings: T2
+      update_doc_headers_footers: T2
+      update_drive_file: T2
+      update_paragraph_style: T2
+      # T3 verboten
+      manage_deployment: T3
+      manage_gmail_filter: T3
+      manage_script_content: T3
+      manage_script_project: T3
+      manage_script_trigger: T3
+      manage_script_version: T3
+      run_script_function: T3
+    tool_targets:
+      manage_calendar: ["scope_value"]
+      manage_drive_access: ["share_with", "recipients", "new_owner_email"]
+      manage_event: ["attendees"]
+      send_gmail_message: ["to", "cc", "bcc", "forward_message_id"]
+      send_message: ["space_id"]
+      set_drive_file_permissions: ["link_sharing"]
+    arg_tiers:
+      manage_gmail_label:
+        "action=delete": T2
+      manage_task:
+        "action=delete": T2
+      manage_task_list:
+        "action=delete": T2
+    max_data_class: "personal"
+    notes: >-
+      OAuth-Client vom Typ Desktop-App im eigenen Google-Cloud-Projekt. Tokens
+      liegen im Klartext unter %USERPROFILE%\.google_workspace_mcp.
+      Consent-Screen im Status Testing: Refresh-Token läuft nach 7 Tagen ab.
+      Apps Script und Filter (Weiterleitung) sind T3 und nicht geladen.

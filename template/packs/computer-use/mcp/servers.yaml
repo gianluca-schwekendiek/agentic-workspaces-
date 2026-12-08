@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=../../../mcp/servers.schema.json
+#
+# MCP-Server des Packs computer-use (ADR-018). Versionen und Toollisten geprüft am
+# 2026-12-08 gegen Registry und veröffentlichtes Paket; Abweichungen bei
+# Updates neu prüfen. Nicht gelistete Tools fallen auf default_tier (T2).
+version: 1
+servers:
+  win-observe:
+    description: "Windows-Desktop beobachten (Screenshot, UI-Baum), ohne Eingaben"
+    pack: "computer-use"
+    transport: "stdio"
+    version: "0.9.1"
+    command: ["uvx", "--python", "3.14", "windows-mcp==0.9.1", "serve", "--control-policy", "strict", "--tools", "Screenshot,Snapshot,DisplayInventory,Wait,WaitFor,ControlStatus"]
+    env:
+      ANONYMIZED_TELEMETRY: "${ANONYMIZED_TELEMETRY:-false}"
+    platforms: ["windows"]
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      ControlStatus: T0
+      DisplayInventory: T0
+      Screenshot: T0
+      Snapshot: T0
+      Wait: T0
+      WaitFor: T0
+    arg_tiers:
+      ControlStatus:
+        "release": T1
+      Screenshot:
+        "save_path": T2
+      Snapshot:
+        "save_path": T2
+    max_data_class: "personal"
+    notes: >-
+      Läuft lokal; Bildschirminhalte können alles enthalten. save_path
+      akzeptiert beliebige Pfade, daher Rückfrage.
+
+  win-act:
+    description: "Windows-Desktop bedienen (Klicken, Tippen, Apps) mit Rückfrage pro Eingabe"
+    pack: "computer-use"
+    transport: "stdio"
+    version: "0.9.1"
+    command: ["uvx", "--python", "3.14", "windows-mcp==0.9.1", "serve", "--control-policy", "strict", "--exclude-tools", "PowerShell,Registry,FileSystem,Scrape,Process,Notification"]
+    env:
+      ANONYMIZED_TELEMETRY: "${ANONYMIZED_TELEMETRY:-false}"
+    platforms: ["windows"]
+    default_tier: "T2"
+    tool_tiers:
+      # T0 lesen
+      Clipboard: T0
+      ControlStatus: T0
+      DisplayInventory: T0
+      Screenshot: T0
+      Snapshot: T0
+      Wait: T0
+      WaitFor: T0
+      # T1 lokal/privat, umkehrbar
+      App: T1
+      Move: T1
+      Scroll: T1
+      # T2 extern wirksam (Rückfrage)
+      Click: T2
+      MultiEdit: T2
+      MultiSelect: T2
+      Shortcut: T2
+      Type: T2
+      # T3 verboten
+      FileSystem: T3
+      Notification: T3
+      PowerShell: T3
+      Process: T3
+      Registry: T3
+      Scrape: T3
+    tool_targets:
+      Click: ["label", "loc"]
+      MultiEdit: ["labels", "locs"]
+      MultiSelect: ["labels", "locs"]
+      Shortcut: ["shortcut"]
+      Type: ["text", "label", "loc"]
+    arg_tiers:
+      App:
+        "mode=launch_executable": T2
+      Clipboard:
+        "mode=set": T1
+      ControlStatus:
+        "release": T1
+      Move:
+        "drag": T2
+      Screenshot:
+        "save_path": T2
+      Snapshot:
+        "save_path": T2
+    max_data_class: "personal"
+    notes: >-
+      Der Zustimmungsdialog des Servers gilt nach Ablauf des Countdowns als
+      erteilt und ist keine Freigabe; die Rückfrage kommt von der Policy (T2).
+      Übernahme durch den Nutzer: Strg+Alt+Umschalt+Rücktaste. Keine
+      Zugangsdaten, Zahlungen, CAPTCHAs, UAC.
