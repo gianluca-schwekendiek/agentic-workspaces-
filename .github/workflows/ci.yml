@@ -1,0 +1,143 @@
+# CI for the template repo (ADR-017). Actions pinned to commit SHAs.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.13.13"
+  COPIER_VERSION: "9.19.1"
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+
+jobs:
+  commits:
+    name: commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Check messages and identities
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            range="$PR_BASE..$HEAD_SHA"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$HEAD_SHA"
+          else
+            range="$HEAD_SHA"
+          fi
+          echo "range: $range"
+          uv run --project template --frozen repo-check commits "$range"
+
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks
+        shell: bash
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/gitleaks.tgz" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/gitleaks.tgz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/gitleaks.tgz" -C "$RUNNER_TEMP" gitleaks
+      - name: Scan history
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner .'
+
+  markdownlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DavidAnson/markdownlint-cli2-action@3ce8f712b5d8f31acd8e201be6d97e3d2bb23eb7 # v25.1.0
+        with:
+          globs: "**/*.md"
+
+  psscriptanalyzer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install PSScriptAnalyzer
+        shell: pwsh
+        run: Install-PSResource -Name PSScriptAnalyzer -Version 1.25.0 -Repository PSGallery -TrustRepository -Scope CurrentUser -Quiet
+      - name: Analyze scripts
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem -Path template/scripts -Recurse -Include *.ps1, *.psm1
+          $results = @($files | ForEach-Object {
+              Invoke-ScriptAnalyzer -Path $_.FullName -Settings template/PSScriptAnalyzerSettings.psd1
+          })
+          $results | Format-Table -AutoSize | Out-String -Width 200
+          if ($results.Count -gt 0) { exit 1 }
+
+  render:
+    name: render and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: Unit tests (template)
+        working-directory: template
+        run: uv run --frozen pytest -q
+      - name: Render variants
+        run: |
+          copier() { uvx --from "copier==${COPIER_VERSION}" copier copy --trust --defaults --vcs-ref HEAD "$@"; }
+          copier -d workspace_name=ci-default -d "workspace_purpose=CI" . "$RUNNER_TEMP/ws-default"
+          copier -d workspace_name=ci-full -d "workspace_purpose=CI" \
+            -d adapter_claude_code=false -d local_runtime=lmstudio \
+            -d knowledge_location=external -d "knowledge_path=$RUNNER_TEMP/vault" \
+            -d pack_jobs=true -d pack_qa_frontend=true -d pack_computer_use=true \
+            -d pack_power_automate=true -d pack_marketing=true -d pack_m365=true \
+            -d ms_account_type=both -d pack_google_workspace=true \
+            . "$RUNNER_TEMP/ws-full"
+      - name: Check rendered workspaces
+        run: |
+          for ws in ws-default ws-full; do
+            echo "== $ws"
+            cd "$RUNNER_TEMP/$ws"
+            uv run --frozen agentic-sync --check
+            uv run --frozen pytest -q
+          done
+      - name: doctor smoke test
+        if: runner.os == 'Windows'
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/ws-default
+        run: |
+          $results = ./scripts/doctor.ps1 -PassThru
+          $results | Format-Table -AutoSize | Out-String -Width 200
+          $core = 'Adapters', 'Policy engine', 'Model profiles'
+          $bad = @($results | Where-Object { $_.Check -in $core -and $_.Status -ne 'ok' })
+          if ($bad.Count -gt 0) { exit 1 }
+          exit 0

@@ -1,0 +1,10 @@
+// markdownlint-cli2 configuration (ADR-017). Tables and code blocks may exceed
+// the line length; everything else follows the default rules.
+{
+  "config": {
+    "default": true,
+    "MD013": { "line_length": 80, "tables": false, "code_blocks": false }
+  },
+  "globs": ["**/*.md"],
+  "ignores": ["**/node_modules/**", "**/.venv/**"]
+}

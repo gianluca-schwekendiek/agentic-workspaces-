@@ -61,7 +61,9 @@ Dann in PowerShell 7 im Workspace:
 ```
 
 `setup.ps1 -PullModels` lädt zusätzlich die Modelle lokaler Ollama-Profile.
-Versionen stehen in `scripts/bootstrap.psd1`.
+Versionen stehen in `scripts/bootstrap.psd1`. `setup.ps1` aktiviert außerdem
+die Git-Hooks aus `.githooks/` (Sync-Check, Secret-Scan, Commit-Message-Check);
+dieselben Prüfungen laufen in `.github/workflows/ci.yml`.
 {%- if adapter_claude_code %}
 
 Claude Code mit Modellprofil starten (Profile aus `models.yaml`,

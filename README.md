@@ -5,9 +5,8 @@ Workspaces unter Windows 11. Aus diesem öffentlichen Template werden
 spezialisierte (in der Regel private) Workspace-Repos erzeugt und per
 `copier update` aktuell gehalten.
 
-> **Status:** Phase P3 – neutraler Kern, Tooling (`tools/policy`,
-> `tools/sync`) und Windows-Bootstrap (`scripts/`). CI und Packs folgen in
-> P4–P5.
+> **Status:** Phase P4 – neutraler Kern, Tooling (`tools/policy`,
+> `tools/sync`), Windows-Bootstrap (`scripts/`) und CI. Packs folgen in P5.
 
 ## Grundprinzipien
 
@@ -86,6 +85,14 @@ copier update --trust
 | `template/` | Template-Inhalt (`_subdirectory`) |
 | `docs/adr/` | Architekturentscheidungen des Templates |
 | `.claude/` | Claude-Code-Einstellungen für die Arbeit an diesem Repo |
+| `.github/workflows/` | CI: Render-Matrix, Tests, Lint, Secret- und Commit-Check |
+| `.githooks/` | Lokale Hooks (Commit-Message-Check, gitleaks) |
+
+Hooks einmalig pro Klon aktivieren:
+
+```bash
+git config core.hooksPath .githooks
+```
 
 ## Lizenz
 

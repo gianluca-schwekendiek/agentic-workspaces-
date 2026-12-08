@@ -90,6 +90,7 @@ unter `runs/audit/` protokolliert (Argumente nur als Hash).
 | `.agentic/` | Adapter für eigenen Harness, Sync-Manifest | generiert |
 | `tools/`, `tests/` | Policy-Engine, Sync (`uv run --frozen agentic-sync`), Tests | Hand |
 | `scripts/` | Windows-Bootstrap: `setup.ps1`, `doctor.ps1`, `start-claude.ps1` | Hand |
+| `.githooks/`, `.github/workflows/` | Lokale Git-Hooks, CI (`repo-check`, gitleaks) | Hand |
 | `pyproject.toml`, `uv.lock` | Python-Abhängigkeiten (gepinnt) | Hand / `uv lock` |
 {%- if knowledge_location == 'external' %}
 | `{{ knowledge_path }}` | Obsidian-Vault (extern) | Hand |
