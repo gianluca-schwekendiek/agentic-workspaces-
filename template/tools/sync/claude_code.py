@@ -143,32 +143,45 @@ def settings_json(sources: Sources) -> bytes:
     return _json(data)
 
 
+def profile_env(models_config: dict[str, Any], name: str) -> tuple[dict[str, str], dict[str, str]] | None:
+    """Claude Code env for one models.yaml profile: (env, secret_env).
+
+    secret_env maps a Claude Code variable to the name of the variable holding
+    the secret. None when the profile's provider has no Anthropic-compatible API.
+    """
+    profile = (models_config.get("profiles") or {})[name]
+    provider = (models_config.get("providers") or {})[profile["provider"]]
+    if provider.get("api") != "anthropic":
+        return None
+    models = profile.get("models") or {}
+    env: dict[str, str] = {}
+    secret_env: dict[str, str] = {}
+    if provider.get("base_url") and profile["provider"] != "anthropic":
+        env["ANTHROPIC_BASE_URL"] = provider["base_url"]
+        env["ANTHROPIC_API_KEY"] = ""
+        if provider.get("auth_token"):
+            env["ANTHROPIC_AUTH_TOKEN"] = str(provider["auth_token"])
+        elif provider.get("api_key_env"):
+            secret_env["ANTHROPIC_AUTH_TOKEN"] = provider["api_key_env"]
+    elif provider.get("api_key_env"):
+        secret_env["ANTHROPIC_API_KEY"] = provider["api_key_env"]
+    primary = profile.get("primary")
+    if primary in models:
+        env["ANTHROPIC_MODEL"] = str(models[primary])
+    for size, variable in SIZE_ENV.items():
+        if size in models:
+            env[variable] = str(models[size])
+    return env, secret_env
+
+
 def profile_files(sources: Sources) -> dict[str, bytes]:
     """One env profile per models.yaml profile with an Anthropic-compatible API."""
-    providers = sources.models.get("providers") or {}
     outputs: dict[str, bytes] = {}
     for name, profile in sorted((sources.models.get("profiles") or {}).items()):
-        provider = providers[profile["provider"]]
-        if provider.get("api") != "anthropic":
+        result = profile_env(sources.models, name)
+        if result is None:
             continue
-        models = profile.get("models") or {}
-        env: dict[str, str] = {}
-        secret_env: dict[str, str] = {}
-        if provider.get("base_url") and profile["provider"] != "anthropic":
-            env["ANTHROPIC_BASE_URL"] = provider["base_url"]
-            env["ANTHROPIC_API_KEY"] = ""
-            if provider.get("auth_token"):
-                env["ANTHROPIC_AUTH_TOKEN"] = str(provider["auth_token"])
-            elif provider.get("api_key_env"):
-                secret_env["ANTHROPIC_AUTH_TOKEN"] = provider["api_key_env"]
-        elif provider.get("api_key_env"):
-            secret_env["ANTHROPIC_API_KEY"] = provider["api_key_env"]
-        primary = profile.get("primary")
-        if primary in models:
-            env["ANTHROPIC_MODEL"] = str(models[primary])
-        for size, variable in SIZE_ENV.items():
-            if size in models:
-                env[variable] = str(models[size])
+        env, secret_env = result
         outputs[f".claude/profiles/{name}.json"] = _json(
             {
                 "_generated": MARKER.format(source="models.yaml"),
