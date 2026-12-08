@@ -1,0 +1,16 @@
+# Übergreifende Routing-Fälle (ADR-020): Anfragen, für die kein Skill
+# geladen werden soll. Testdaten sind erfunden.
+version: 1
+cases:
+  - id: no-skill-arithmetic
+    kind: trigger
+    prompt: Was ist 17 mal 23?
+    expect: none
+  - id: no-skill-rephrase
+    kind: trigger
+    prompt: "Formuliere diesen Satz höflicher: Schick mir endlich die Unterlagen."
+    expect: none
+  - id: no-skill-concept
+    kind: trigger
+    prompt: Erklär mir kurz den Unterschied zwischen TCP und UDP.
+    expect: none
