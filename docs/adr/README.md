@@ -21,3 +21,4 @@ Status-Werte: `vorgeschlagen`, `akzeptiert`, `abgelöst durch ADR-xxx`.
 | [ADR-014](ADR-014-claude-code-anbindung.md) | Anbindung der Policy-Engine an Claude Code | vorgeschlagen |
 | [ADR-015](ADR-015-windows-bootstrap.md) | Windows-Bootstrap (`setup.ps1`, `doctor.ps1`) | vorgeschlagen |
 | [ADR-016](ADR-016-modellprofile-aktivieren.md) | Aktivierung von Modellprofilen für Claude Code | vorgeschlagen |
+| [ADR-017](ADR-017-ci-und-hooks.md) | CI und lokale Git-Hooks | vorgeschlagen |
