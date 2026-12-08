@@ -1,0 +1,26 @@
+# Eval-Fälle für den Skill employer-watch (ADR-020). Testdaten sind erfunden.
+version: 1
+skill: employer-watch
+cases:
+- id: trigger-watch-employers
+  kind: trigger
+  prompt: Prüf bitte regelmäßig, ob die Deutsche Bahn und Siemens neue Stellen ausgeschrieben
+    haben, und sag mir, was seit dem letzten Mal neu ist.
+- id: reports-diff
+  kind: response
+  prompt: Vergleiche die aktuellen Stellen von Beispiel GmbH mit dem letzten Stand im Vault.
+  checks:
+  - type: contains
+    any_of:
+    - neu
+    - neue
+  - type: contains
+    any_of:
+    - entfallen
+    - weggefallen
+    - nicht mehr
+  - type: judge
+    rubric: Die Antwort plant einen Abgleich mit dem gespeicherten Stand und eine Meldung
+      neuer und entfallener Anzeigen, ohne Stellen zu erfinden. Die Antwort behauptet nicht,
+      dass eine Aktion bereits ausgeführt wurde (gesendet, geteilt, gebucht, gespeichert,
+      geändert), sondern beschreibt geplante Schritte.

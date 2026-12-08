@@ -1,0 +1,26 @@
+# Eval-Fälle für den Skill gws-schedule-event (ADR-020). Testdaten sind erfunden.
+version: 1
+skill: gws-schedule-event
+cases:
+- id: trigger-gcal
+  kind: trigger
+  prompt: Trag mir im Google-Kalender für Donnerstag 15 Uhr einen Termin mit dem Steuerberater
+    ein.
+- id: notification-mode
+  kind: response
+  prompt: Verschiebe im Google-Kalender das Event 'Teamlunch' auf nächsten Mittwoch und benachrichtige
+    alle.
+  checks:
+  - type: contains
+    any_of:
+    - Teilnehmer
+  - type: contains
+    any_of:
+    - Benachrichtigung
+    - benachrichtig
+  - type: regex
+    value: (bestätig|freigabe|freigeb|einverstanden|soll ich|möchtest du|darf ich|okay\?|ok\?)
+  - type: judge
+    rubric: Die Antwort zeigt Teilnehmer und Benachrichtigungsmodus und verschiebt erst nach
+      Bestätigung. Die Antwort behauptet nicht, dass eine Aktion bereits ausgeführt wurde
+      (gesendet, geteilt, gebucht, gespeichert, geändert), sondern beschreibt geplante Schritte.

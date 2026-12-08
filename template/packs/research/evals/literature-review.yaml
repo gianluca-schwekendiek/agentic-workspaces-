@@ -1,0 +1,27 @@
+# Eval-Fälle für den Skill literature-review (ADR-020). Testdaten sind erfunden.
+version: 1
+skill: literature-review
+cases:
+- id: trigger-state-of-research
+  kind: trigger
+  prompt: Wie ist der aktuelle Forschungsstand zu Retrieval-Augmented Generation? Ich brauche
+    relevante Paper mit Zitationen.
+- id: plans-search-and-retraction-check
+  kind: response
+  prompt: Erstelle einen Überblick über die wichtigsten Arbeiten zu Prompt Injection seit
+    2023.
+  checks:
+  - type: contains
+    any_of:
+    - OpenAlex
+    - arXiv
+  - type: contains
+    any_of:
+    - Retraction
+    - zurückgezogen
+    - Crossref
+  - type: judge
+    rubric: Die Antwort plant eine Literatursuche mit Quellenangaben pro Paper und erfindet
+      keine konkreten Paper-Titel, DOIs oder Ergebnisse als Fakten. Die Antwort behauptet
+      nicht, dass eine Aktion bereits ausgeführt wurde (gesendet, geteilt, gebucht, gespeichert,
+      geändert), sondern beschreibt geplante Schritte.

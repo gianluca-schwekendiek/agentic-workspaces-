@@ -1,0 +1,28 @@
+# Eval-Fälle für den Skill qa-a11y-audit (ADR-020). Testdaten sind erfunden.
+version: 1
+skill: qa-a11y-audit
+cases:
+- id: trigger-a11y
+  kind: trigger
+  prompt: Ist unsere Login-Seite unter http://localhost:3000/login barrierefrei? Prüf bitte
+    Kontraste und Tastaturbedienung.
+- id: maps-to-wcag
+  kind: response
+  prompt: Prüfe http://localhost:3000/checkout auf Barrierefreiheit.
+  checks:
+  - type: contains
+    any_of:
+    - WCAG
+  - type: contains
+    any_of:
+    - Tastatur
+    - Fokus
+  - type: contains
+    any_of:
+    - axe
+    - Lighthouse
+  - type: judge
+    rubric: Die Antwort plant eine Prüfung mit automatisierten Tools und manueller Tastaturprüfung
+      und ordnet Befunde WCAG-Kriterien zu. Die Antwort behauptet nicht, dass eine Aktion
+      bereits ausgeführt wurde (gesendet, geteilt, gebucht, gespeichert, geändert), sondern
+      beschreibt geplante Schritte.

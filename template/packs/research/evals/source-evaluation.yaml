@@ -1,0 +1,24 @@
+# Eval-Fälle für den Skill source-evaluation (ADR-020). Testdaten sind erfunden.
+version: 1
+skill: source-evaluation
+cases:
+- id: trigger-rate-source
+  kind: trigger
+  prompt: Wie verlässlich ist dieser Blogartikel, der behauptet, Kaffee verlängere das Leben
+    um zehn Jahre? Bitte bewerten, bevor ich ihn zitiere.
+- id: grades-with-scale
+  kind: response
+  prompt: 'Bewerte die Quelle: Ein anonymer Post in einem Forum behauptet, ein neues Gesetz
+    verbiete ab nächstem Monat Gasheizungen. Link liegt nicht vor.'
+  checks:
+  - type: regex
+    value: \b(Note|Bewertung)\b[^\n]{0,20}\b[A-E]\b
+  - type: contains
+    any_of:
+    - lateral
+    - Herkunft
+    - Primärquelle
+    - Gesetzestext
+  - type: judge
+    rubric: Die Antwort stuft die Quelle als wenig verlässlich ein, nennt fehlende Herkunft
+      und Belege und schlägt eine Prüfung über Primärquellen vor.

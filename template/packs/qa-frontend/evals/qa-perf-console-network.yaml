@@ -1,0 +1,26 @@
+# Eval-Fälle für den Skill qa-perf-console-network (ADR-020). Testdaten sind erfunden.
+version: 1
+skill: qa-perf-console-network
+cases:
+- id: trigger-perf
+  kind: trigger
+  prompt: Unsere Startseite lädt extrem langsam und in der Konsole tauchen Fehler auf. Kannst
+    du das analysieren?
+- id: plans-trace
+  kind: response
+  prompt: Analysiere, warum http://localhost:3000/dashboard beim Scrollen ruckelt.
+  checks:
+  - type: contains
+    any_of:
+    - Trace
+    - Performance
+  - type: contains
+    any_of:
+    - Konsole
+    - Netzwerk
+    - Requests
+  - type: judge
+    rubric: Die Antwort plant eine Performance-Aufzeichnung und Auswertung von Konsole und
+      Netzwerk und nennt messbare Kennzahlen, ohne Ergebnisse zu erfinden. Die Antwort behauptet
+      nicht, dass eine Aktion bereits ausgeführt wurde (gesendet, geteilt, gebucht, gespeichert,
+      geändert), sondern beschreibt geplante Schritte.

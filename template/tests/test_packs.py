@@ -1,4 +1,4 @@
-"""Checks the packs shipped with this workspace (registries and skills)."""
+"""Checks the packs shipped with this workspace (registries, skills, evals)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from pathlib import Path
 import jsonschema
 import pytest
 import yaml
+from evalrunner.cases import load_suite
 from policy.config import split_frontmatter
 from sync.sources import load_skills
 
@@ -45,3 +46,16 @@ def test_pack_skills():
         meta, _ = split_frontmatter(path.read_text(encoding="utf-8"), path)
         assert meta["name"] in skills
         assert meta["metadata"]["pack"] == path.parts[-4]
+
+
+@pytest.mark.skipif(not SKILLS, reason="no packs in this workspace")
+def test_pack_skills_have_evals():
+    """Every pack skill has a trigger and a response case (ADR-020)."""
+    suite = load_suite(SOURCE_ROOT)
+    for path in SKILLS:
+        name = path.parts[-2]
+        kinds = {case.kind for case in suite.cases if case.skill == name}
+        assert kinds == {"trigger", "response"}, f"{name}: {sorted(kinds)}"
+        for case in suite.cases:
+            if case.skill == name:
+                assert case.path.parts[-3] == path.parts[-4], f"{case.key} not in its pack"
