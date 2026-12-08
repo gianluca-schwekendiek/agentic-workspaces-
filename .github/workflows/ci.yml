@@ -115,16 +115,21 @@ jobs:
         run: |
           copier() { uvx --from "copier==${COPIER_VERSION}" copier copy --trust --defaults --vcs-ref HEAD "$@"; }
           copier -d workspace_name=ci-default -d "workspace_purpose=CI" . "$RUNNER_TEMP/ws-default"
+          copier -d workspace_name=ci-packs -d "workspace_purpose=CI" \
+            -d pack_jobs=true -d pack_qa_frontend=true -d pack_computer_use=true \
+            -d pack_power_automate=true -d pack_marketing=true -d pack_m365=true \
+            -d ms_account_type=both -d pack_google_workspace=true \
+            . "$RUNNER_TEMP/ws-packs"
           copier -d workspace_name=ci-full -d "workspace_purpose=CI" \
             -d adapter_claude_code=false -d local_runtime=lmstudio \
             -d knowledge_location=external -d "knowledge_path=$RUNNER_TEMP/vault" \
             -d pack_jobs=true -d pack_qa_frontend=true -d pack_computer_use=true \
             -d pack_power_automate=true -d pack_marketing=true -d pack_m365=true \
-            -d ms_account_type=both -d pack_google_workspace=true \
+            -d ms_account_type=entra -d pack_google_workspace=true \
             . "$RUNNER_TEMP/ws-full"
       - name: Check rendered workspaces
         run: |
-          for ws in ws-default ws-full; do
+          for ws in ws-default ws-packs ws-full; do
             echo "== $ws"
             cd "$RUNNER_TEMP/$ws"
             uv run --frozen agentic-sync --check
@@ -133,11 +138,15 @@ jobs:
       - name: doctor smoke test
         if: runner.os == 'Windows'
         shell: pwsh
-        working-directory: ${{ runner.temp }}/ws-default
+        working-directory: ${{ runner.temp }}
         run: |
-          $results = ./scripts/doctor.ps1 -PassThru
-          $results | Format-Table -AutoSize | Out-String -Width 200
           $core = 'Adapters', 'Policy engine', 'Model profiles'
-          $bad = @($results | Where-Object { $_.Check -in $core -and $_.Status -ne 'ok' })
-          if ($bad.Count -gt 0) { exit 1 }
+          $bad = 0
+          foreach ($ws in 'ws-default', 'ws-packs') {
+            "== $ws"
+            $results = & "./$ws/scripts/doctor.ps1" -PassThru
+            $results | Format-Table -AutoSize | Out-String -Width 200
+            $bad += @($results | Where-Object { $_.Check -in $core -and $_.Status -ne 'ok' }).Count
+          }
+          if ($bad -gt 0) { exit 1 }
           exit 0
