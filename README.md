@@ -5,8 +5,8 @@ Workspaces unter Windows 11. Aus diesem öffentlichen Template werden
 spezialisierte (in der Regel private) Workspace-Repos erzeugt und per
 `copier update` aktuell gehalten.
 
-> **Status:** Phase P0 – ADRs und Copier-Gerüst. Inhalte (AGENTS.md, Policies,
-> Tooling, Packs) folgen in P1–P5.
+> **Status:** Phase P2 – neutraler Kern und Tooling (`tools/policy`,
+> `tools/sync`). Windows-Bootstrap, CI und Packs folgen in P3–P5.
 
 ## Grundprinzipien
 
@@ -39,9 +39,10 @@ uv tool install copier==9.19.1
 copier copy --trust gh:gianluca-schwekendiek/agentic-workspaces- <ziel>
 ```
 
-`--trust` ist nötig, weil das Template nach dem Rendern Tasks ausführt
-(ab P2: `tools/sync`). Copier verwendet standardmäßig das neueste Git-Tag des
-Templates; eine bestimmte Version wählt `--vcs-ref <tag>`.
+`--trust` ist nötig, weil das Template nach dem Rendern
+`uv run --frozen agentic-sync` ausführt (erzeugt die Adapter, ADR-013).
+Copier verwendet standardmäßig das neueste Git-Tag des Templates; eine
+bestimmte Version wählt `--vcs-ref <tag>`.
 
 Nicht-interaktiv (z. B. für Tests):
 

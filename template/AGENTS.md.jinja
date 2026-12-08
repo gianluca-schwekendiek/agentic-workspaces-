@@ -87,6 +87,9 @@ unter `runs/audit/` protokolliert (Argumente nur als Hash).
 | `models.yaml` | Provider und Profile | Hand |
 | `models.local.yaml` | Lokale Overrides | Hand, gitignored |
 | `CLAUDE.md`, `.claude/`, `.mcp.json` | Adapter für Claude Code | generiert |
+| `.agentic/` | Adapter für eigenen Harness, Sync-Manifest | generiert |
+| `tools/`, `tests/` | Policy-Engine, Sync (`uv run --frozen agentic-sync`), Tests | Hand |
+| `pyproject.toml`, `uv.lock` | Python-Abhängigkeiten (gepinnt) | Hand / `uv lock` |
 {%- if knowledge_location == 'external' %}
 | `{{ knowledge_path }}` | Obsidian-Vault (extern) | Hand |
 {%- else %}

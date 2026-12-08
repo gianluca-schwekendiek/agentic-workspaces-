@@ -45,6 +45,18 @@ copier update --trust
 Die Antworten liegen in `.copier-answers.yml` – nicht von Hand bearbeiten.
 `.env` und `models.local.yaml` werden bei Updates nicht überschrieben.
 
+## Adapter erzeugen
+
+Nach Änderungen an `AGENTS.md`, `agents/`, `skills/`, `mcp/`, `policies/` oder
+`models.yaml`:
+
+```bash
+uv run --frozen agentic-sync
+```
+
+`uv run --frozen agentic-sync --check` meldet veraltete Adapter, ohne zu
+schreiben.
+
 ## Struktur
 
 | Pfad | Inhalt |
@@ -54,6 +66,7 @@ Die Antworten liegen in `.copier-answers.yml` – nicht von Hand bearbeiten.
 | `mcp/` | MCP-Server-Registry (`servers.yaml`) |
 | `policies/` | Aktionsstufen und Datenklassen |
 | `tools/` | Sync- und Policy-Tooling |
+| `.agentic/`, `.claude/`, `CLAUDE.md`, `.mcp.json` | Generierte Adapter (nicht von Hand bearbeiten) |
 | `scripts/` | Windows-Bootstrap (PowerShell 7) |
 | `packs/` | Aktivierte Spezialisierungen |
 | `evals/` | Evals für Skills |

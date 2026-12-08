@@ -76,8 +76,8 @@ _skip_if_exists:
   - .env
   - models.local.yaml
 
-# Wird in P2 aktiviert, sobald tools/sync existiert (Aufruf/Pfad wird dort per ADR
-# festgelegt). Tasks laufen nur mit --trust.
-# _tasks:
-#   - command: ["uv", "run", "tools/sync.py"]
-_tasks: []
+# Erzeugt die Adapter (CLAUDE.md, .claude/, .mcp.json, .agentic/) nach
+# copy/update, siehe ADR-012/013. Tasks laufen nur mit --trust; ohne --trust
+# danach manuell: uv run --frozen agentic-sync
+_tasks:
+  - command: ["uv", "run", "--frozen", "--quiet", "agentic-sync"]
