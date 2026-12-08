@@ -24,3 +24,4 @@ Status-Werte: `vorgeschlagen`, `akzeptiert`, `abgelöst durch ADR-xxx`.
 | [ADR-017](ADR-017-ci-und-hooks.md) | CI und lokale Git-Hooks | vorgeschlagen |
 | [ADR-018](ADR-018-packs-mcp-auswahl.md) | Packs: Format und Auswahl der MCP-Server | vorgeschlagen |
 | [ADR-019](ADR-019-argumentregeln.md) | Argumentregeln und verschachtelte Ziele in der Policy | vorgeschlagen |
+| [ADR-020](ADR-020-eval-runner.md) | Eval-Runner für Skills | vorgeschlagen |
