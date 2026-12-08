@@ -10,6 +10,7 @@ dependencies = [
 
 [project.scripts]
 agentic-sync = "sync.cli:main"
+agentic-models = "sync.models:main"
 policy = "policy.cli:main"
 
 [dependency-groups]
