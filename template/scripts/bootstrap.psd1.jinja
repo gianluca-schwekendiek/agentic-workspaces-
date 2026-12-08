@@ -58,7 +58,9 @@
             Name        = 'Node.js LTS'
             WingetId    = 'OpenJS.NodeJS.LTS'
             Version     = '26.14.0'
-            Required    = $false
+            # Several pack servers need Node 24+ (ADR-018).
+            MinVersion  = '24.0.0'
+            Required    = ${{ 'true' if (pack_research or pack_jobs or pack_qa_frontend or pack_power_automate or pack_marketing or pack_m365) else 'false' }}
             Command     = 'node'
             VersionArgs = @('--version')
             Purpose     = 'npx-based MCP servers (packs)'
@@ -84,6 +86,20 @@
             )
             Purpose  = 'Editor for the knowledge vault'
         }
+    )
+
+    # Pinned downloads for MCP servers that are on no registry (ADR-018).
+    # Sha256 in upper case, as Get-FileHash returns it.
+    Vendor = @(
+{%- if pack_power_automate %}
+        @{
+            Name    = 'FlowAgent MCP'
+            Version = '3.2.15'
+            Url     = 'https://raw.githubusercontent.com/microsoft/power-platform-skills/b5438416e5616bb642f9b73edb1302dd5fe39e8f/plugins/power-automate/server/mcp.mjs'
+            Sha256  = '1567EEF1FAA8E1A901603867A51D7A05746CCB7B4DEC73E8C37ECF2DDC6E3985'
+            Path    = '.agentic/vendor/power-automate/mcp.mjs'
+        }
+{%- endif %}
     )
 
     Copier = @{

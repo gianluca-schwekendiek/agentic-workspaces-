@@ -253,6 +253,43 @@ function Read-DotEnv {
     return $values
 }
 
+function Get-McpEnvReference {
+    <#
+    .SYNOPSIS
+    Environment variables referenced as ${VAR} or ${VAR:-default} in .mcp.json.
+    .OUTPUTS
+    [pscustomobject] with Name and HasDefault, one per variable; none if the
+    file does not exist.
+    #>
+    [CmdletBinding()]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory)]
+        [string] $Root
+    )
+
+    $path = Join-Path -Path $Root -ChildPath '.mcp.json'
+    if (-not (Test-Path -LiteralPath $path)) {
+        return
+    }
+    $text = Get-Content -LiteralPath $path -Raw -Encoding utf8
+    $seen = @{}
+    foreach ($match in [regex]::Matches($text, '\$\{([A-Z][A-Z0-9_]*)(:-[^}]*)?\}')) {
+        $name = $match.Groups[1].Value
+        $hasDefault = $match.Groups[2].Success
+        # A variable without a default anywhere counts as required.
+        if ($seen.ContainsKey($name)) {
+            $seen[$name] = $seen[$name] -and $hasDefault
+        }
+        else {
+            $seen[$name] = $hasDefault
+        }
+    }
+    foreach ($name in ($seen.Keys | Sort-Object)) {
+        [pscustomobject]@{ Name = $name; HasDefault = $seen[$name] }
+    }
+}
+
 function Get-ModelProfile {
     <#
     .SYNOPSIS
@@ -281,5 +318,6 @@ Export-ModuleMember -Function @(
     'Sync-SessionPath'
     'Invoke-Winget'
     'Read-DotEnv'
+    'Get-McpEnvReference'
     'Get-ModelProfile'
 )

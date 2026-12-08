@@ -9,7 +9,8 @@ Sets up this workspace on Windows 11 (ADR-015).
 2. Installs Copier as a uv tool (exact version).
 3. Prepares the workspace: Python from .python-version, `uv sync --frozen`,
    .env from .env.example (if missing), `agentic-sync`, git hooks from
-   .githooks (core.hooksPath, ADR-017).
+   .githooks (core.hooksPath, ADR-017), pinned downloads from the Vendor list
+   in bootstrap.psd1 (SHA256-checked, ADR-018).
 4. With -PullModels: pulls the models of local Ollama profiles.
 
 Every system change asks for confirmation (ConfirmImpact High). Use -Yes to
@@ -165,6 +166,38 @@ else {
                 $null = Invoke-Checked -Label 'git config core.hooksPath' -FilePath 'git' -ArgumentList @(
                     '-C', $root, 'config', 'core.hooksPath', '.githooks'
                 )
+            }
+        }
+
+        # Pinned downloads (MCP server bundles that are on no registry).
+        foreach ($item in @($config.Vendor)) {
+            $target = Join-Path -Path $root -ChildPath $item.Path
+            if ((Test-Path -LiteralPath $target) -and
+                (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $item.Sha256) {
+                Write-Information -MessageData "ok      $($item.Name) $($item.Version)"
+                continue
+            }
+            if (-not $PSCmdlet.ShouldProcess($item.Url, "Download to $($item.Path)")) {
+                continue
+            }
+            $temp = "$target.download"
+            try {
+                $null = New-Item -ItemType Directory -Path (Split-Path -Path $target -Parent) -Force
+                Invoke-WebRequest -Uri $item.Url -OutFile $temp
+                $hash = (Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash
+                if ($hash -ne $item.Sha256) {
+                    $failures.Add("$($item.Name): SHA256 mismatch ($hash), file discarded")
+                }
+                else {
+                    Move-Item -LiteralPath $temp -Destination $target -Force
+                    Write-Information -MessageData "ok      $($item.Name) $($item.Version) downloaded"
+                }
+            }
+            catch {
+                $failures.Add("$($item.Name): $($_.Exception.Message)")
+            }
+            finally {
+                Remove-Item -LiteralPath $temp -ErrorAction SilentlyContinue
             }
         }
 

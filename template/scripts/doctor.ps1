@@ -10,6 +10,7 @@ Reports ok / warn / fail per check:
 - generated adapters up to date (`agentic-sync --check`)
 - policy engine answers and how long one hook call takes
 - .env and the secrets referenced by model profiles and .mcp.json
+- vendored files (pinned downloads such as MCP server bundles)
 - Claude Code user settings that would override a model profile
 - Ollama server, version and the models of local profiles
 - knowledge vault path
@@ -147,11 +148,10 @@ if ($null -ne $modelData) {
         }
     }
 }
-$mcpFile = Join-Path -Path $root -ChildPath '.mcp.json'
-if (Test-Path -LiteralPath $mcpFile) {
-    $mcpText = Get-Content -LiteralPath $mcpFile -Raw -Encoding utf8
-    foreach ($match in [regex]::Matches($mcpText, '\$\{([A-Z][A-Z0-9_]*)')) {
-        Add-Need -Name $match.Groups[1].Value -UsedBy '.mcp.json'
+# ${VAR:-default} references are optional and not reported.
+foreach ($reference in @(Get-McpEnvReference -Root $root)) {
+    if (-not $reference.HasDefault) {
+        Add-Need -Name $reference.Name -UsedBy '.mcp.json'
     }
 }
 foreach ($name in ($needed.Keys | Sort-Object)) {
@@ -231,6 +231,22 @@ if ($config.Workspace.LocalRuntime -eq 'ollama' -and $null -ne $modelData) {
         catch {
             Add-Result -Check "Ollama server $baseUrl" -Status 'warn' -Detail "not reachable: $($_.Exception.Message)"
         }
+    }
+}
+
+# --- Vendored files -----------------------------------------------------------
+foreach ($item in @($config.Vendor)) {
+    $path = Join-Path -Path $root -ChildPath $item.Path
+    if (-not (Test-Path -LiteralPath $path)) {
+        Add-Result -Check $item.Name -Status 'warn' -Detail "missing: $($item.Path); run ./scripts/setup.ps1"
+        continue
+    }
+    $hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash
+    if ($hash -eq $item.Sha256) {
+        Add-Result -Check $item.Name -Status 'ok' -Detail "$($item.Version) ($($item.Path))"
+    }
+    else {
+        Add-Result -Check $item.Name -Status 'fail' -Detail "SHA256 mismatch: $($item.Path)"
     }
 }
 

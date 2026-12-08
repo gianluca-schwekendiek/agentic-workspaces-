@@ -2,7 +2,11 @@
 .env
 .env.*
 !.env.example
+!.env.example.jinja
 models.local.yaml
+
+# Gepinnte Downloads (scripts/setup.ps1, ADR-018)
+.agentic/vendor/
 
 # Claude Code: lokale, nicht geteilte Einstellungen
 .claude/settings.local.json

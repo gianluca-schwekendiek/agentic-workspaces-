@@ -15,6 +15,11 @@ may still use its own login (for example a claude.ai subscription).
 Variables that another profile sets but this one does not are cleared, so a
 previously used profile cannot leak (for example ANTHROPIC_BASE_URL).
 
+Variables referenced in .mcp.json (${VAR}, ${VAR:-default}) that are not set
+in the process environment are taken from .env, because Claude Code does not
+read .env (ADR-018). Claude Code runs in the workspace root, so relative paths
+in .mcp.json resolve there.
+
 .PARAMETER ModelProfile
 Profile name; default is active_profile from models.yaml / models.local.yaml.
 
@@ -109,6 +114,17 @@ foreach ($entry in $claude.secret_env.PSObject.Properties) {
     $target[$entry.Name] = $value
 }
 
+# .mcp.json variables from .env, unless set in the process or by the profile.
+foreach ($reference in @(Get-McpEnvReference -Root $root)) {
+    $name = $reference.Name
+    if ($target.ContainsKey($name) -or -not [string]::IsNullOrEmpty([Environment]::GetEnvironmentVariable($name))) {
+        continue
+    }
+    if ($dotEnv.ContainsKey($name) -and -not [string]::IsNullOrEmpty($dotEnv[$name])) {
+        $target[$name] = $dotEnv[$name]
+    }
+}
+
 function Set-ProcessVariable {
     # $null or '' removes the variable (PowerShell would pass $null to .NET as '').
     [CmdletBinding(SupportsShouldProcess)]
@@ -130,6 +146,7 @@ foreach ($name in $target.Keys) {
 }
 
 $exitCode = 0
+Push-Location -LiteralPath $root
 try {
     foreach ($name in $target.Keys) {
         Set-ProcessVariable -Name $name -Value $target[$name]
@@ -139,6 +156,7 @@ try {
     $exitCode = $LASTEXITCODE
 }
 finally {
+    Pop-Location
     foreach ($name in $previous.Keys) {
         Set-ProcessVariable -Name $name -Value $previous[$name]
     }
