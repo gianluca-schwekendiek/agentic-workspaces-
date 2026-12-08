@@ -53,14 +53,14 @@ Variante A.
 - **Modellprofile** werden als `.claude/profiles/<name>.json` erzeugt
   (`env` + `secret_env` mit Variablennamen), **nicht** in `settings.json`, da
   dortiges `env` die Shell überschreibt und Profilwechsel verhindern würde.
-  Aktivierung per Skript in P3. Nur Provider mit Anthropic-kompatibler API
-  erhalten ein Claude-Code-Profil.
+  Aktivierung per Skript, siehe ADR-016. Nur Provider mit
+  Anthropic-kompatibler API erhalten ein Claude-Code-Profil.
 
 ## Konsequenzen
 
 - Jeder Tool-Aufruf startet einen `uv run`-Prozess (Latenz, siehe ADR-012).
-- Annahme (ungeprüft): Pfadmuster `Write(/**)` in Projekt-Settings beziehen
-  sich auf das Projektverzeichnis; der Hook prüft den T1-Scope unabhängig
-  davon.
+- Pfadmuster `Write(/**)` in Projekt-Settings beziehen sich auf das
+  Arbeitsverzeichnis der Sitzung (Claude-Code-Doku „Permissions“, geprüft in
+  P3); der Hook prüft den T1-Scope unabhängig davon.
 - `.claude/settings.json` setzt `attribution` auf leer (keine KI-Attribution).
 - Mindestversion Claude Code v2.1.295 wird in P3 von `doctor.ps1` geprüft.

@@ -19,3 +19,5 @@ Status-Werte: `vorgeschlagen`, `akzeptiert`, `abgelöst durch ADR-xxx`.
 | [ADR-012](ADR-012-tooling-packaging.md) | Packaging und Aufruf des Toolings | vorgeschlagen |
 | [ADR-013](ADR-013-generierte-adapter.md) | Generierte Adapter: Ablage, Drift, Aufräumen | vorgeschlagen |
 | [ADR-014](ADR-014-claude-code-anbindung.md) | Anbindung der Policy-Engine an Claude Code | vorgeschlagen |
+| [ADR-015](ADR-015-windows-bootstrap.md) | Windows-Bootstrap (`setup.ps1`, `doctor.ps1`) | vorgeschlagen |
+| [ADR-016](ADR-016-modellprofile-aktivieren.md) | Aktivierung von Modellprofilen für Claude Code | vorgeschlagen |
