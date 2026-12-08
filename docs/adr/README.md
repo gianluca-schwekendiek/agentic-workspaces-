@@ -16,3 +16,6 @@ Status-Werte: `vorgeschlagen`, `akzeptiert`, `abgelöst durch ADR-xxx`.
 | [ADR-009](ADR-009-mcp-registry.md) | Schema der MCP-Registry | vorgeschlagen |
 | [ADR-010](ADR-010-modellkonfiguration.md) | Modellkonfiguration und Datenklassen-Routing | vorgeschlagen |
 | [ADR-011](ADR-011-vault-struktur.md) | Vault-Struktur und Obsidian-Basiskonfiguration | vorgeschlagen |
+| [ADR-012](ADR-012-tooling-packaging.md) | Packaging und Aufruf des Toolings | vorgeschlagen |
+| [ADR-013](ADR-013-generierte-adapter.md) | Generierte Adapter: Ablage, Drift, Aufräumen | vorgeschlagen |
+| [ADR-014](ADR-014-claude-code-anbindung.md) | Anbindung der Policy-Engine an Claude Code | vorgeschlagen |
