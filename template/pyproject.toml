@@ -12,6 +12,7 @@ dependencies = [
 agentic-sync = "sync.cli:main"
 agentic-models = "sync.models:main"
 policy = "policy.cli:main"
+repo-check = "repocheck.cli:main"
 
 [dependency-groups]
 dev = [
@@ -24,7 +25,7 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = "tools"
-module-name = ["policy", "sync"]
+module-name = ["policy", "repocheck", "sync"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
