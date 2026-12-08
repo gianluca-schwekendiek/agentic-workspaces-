@@ -5,8 +5,9 @@ Workspaces unter Windows 11. Aus diesem öffentlichen Template werden
 spezialisierte (in der Regel private) Workspace-Repos erzeugt und per
 `copier update` aktuell gehalten.
 
-> **Status:** Phase P4 – neutraler Kern, Tooling (`tools/policy`,
-> `tools/sync`), Windows-Bootstrap (`scripts/`) und CI. Packs folgen in P5.
+> **Status:** Phase P5 – neutraler Kern, Tooling (`tools/policy`,
+> `tools/sync`), Windows-Bootstrap (`scripts/`), CI und acht Packs mit
+> MCP-Servern und Skills (`template/packs/`, ADR-018).
 
 ## Grundprinzipien
 
@@ -74,8 +75,24 @@ copier update --trust
 | `local_runtime` | `ollama` | Lokale Runtime (nur mit `adapter_native`) |
 | `knowledge_location` | `in_repo` | Vault im Repo oder unter externem Pfad |
 | `knowledge_path` | `D:/Vaults/<name>` | Nur bei `external` |
-| `pack_*` | nur `research` aktiv | Optionale Spezialisierungen |
+| `pack_*` | nur `research` aktiv | Optionale Packs (siehe unten) |
 | `ms_account_type` | `personal` | Nur mit `pack_m365` |
+
+## Packs
+
+Jedes Pack bringt MCP-Server (gepinnt, mit Aktionsstufen je Tool) und Skills
+mit; Details im `README.md` des Packs unter `template/packs/`.
+
+| Pack | Inhalt |
+| --- | --- |
+| `research` | Websuche (Brave), Abruf, OpenAlex, arXiv, Wikipedia, Crossref |
+| `jobs` | BA-Jobsuche, Entgeltatlas, JobSpy; Bewerbungsvorbereitung |
+| `qa-frontend` | Playwright, Chrome DevTools, axe |
+| `computer-use` | Windows-Desktop beobachten und bedienen (windows-mcp) |
+| `power-automate` | FlowAgent, Dataverse, Power Platform CLI, Microsoft Learn |
+| `marketing` | GA4, Search Console, Mailchimp, DataForSEO, Postiz |
+| `m365` | Microsoft Graph privat und/oder Entra, optional Work IQ |
+| `google-workspace` | Gmail, Kalender, Drive, Docs, Sheets, Kontakte, Aufgaben |
 
 ## Repo-Struktur
 
