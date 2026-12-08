@@ -97,6 +97,18 @@ uv run --frozen agentic-sync
 `uv run --frozen agentic-sync --check` meldet veraltete Adapter, ohne zu
 schreiben.
 
+## Evals
+
+Skills haben Eval-Fälle (Routing und Regeltreue, ADR-020 im Template-Repo):
+
+```bash
+uv run --frozen agentic-evals check              # Fälle offline prüfen (auch in CI)
+uv run --frozen agentic-evals run --dry-run      # Auswahl und Modell anzeigen
+uv run --frozen agentic-evals run --profile local --no-judge
+```
+
+Details: [`evals/README.md`](evals/README.md).
+
 ## Struktur
 
 | Pfad | Inhalt |
@@ -109,7 +121,7 @@ schreiben.
 | `.agentic/`, `.claude/`, `CLAUDE.md`, `.mcp.json` | Generierte Adapter (nicht von Hand bearbeiten) |
 | `scripts/` | Windows-Bootstrap (PowerShell 7) |
 | `packs/` | Aktivierte Spezialisierungen |
-| `evals/` | Evals für Skills |
-| `runs/audit/` | Audit-Log (JSONL, nicht versioniert) |
+| `evals/`, `packs/<pack>/evals/` | Eval-Fälle für Skills (`agentic-evals`) |
+| `runs/audit/`, `runs/evals/` | Audit-Log, Eval-Ergebnisse (JSONL, nicht versioniert) |
 | `knowledge/` | Obsidian-Vault (sofern im Repo) |
 | `docs/adr/` | Architekturentscheidungen dieser Instanz |

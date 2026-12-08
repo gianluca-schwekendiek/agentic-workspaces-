@@ -29,6 +29,8 @@ daraus generiert (`tools/sync`) und nicht von Hand bearbeitet.
 - Keine stillen Zusatzänderungen: nur ändern, was die Aufgabe verlangt.
 - Bestehende Funktionen nur mit Begründung und Zustimmung ändern oder entfernen.
 - Architekturentscheidungen mit 2–3 Varianten als ADR unter `docs/adr/`.
+- Neue oder geänderte Skills bekommen Eval-Fälle (`evals/`,
+  `packs/<pack>/evals/`); `uv run --frozen agentic-evals check` muss grün sein.
 
 ## Governance
 
@@ -83,7 +85,8 @@ unter `runs/audit/` protokolliert (Argumente nur als Hash).
 | `agents/` | Neutrale Rollen | Hand |
 | `skills/` | Skills nach agentskills.io-Spec | Hand |
 | `mcp/servers.yaml` | MCP-Server-Registry mit Aktionsstufen | Hand |
-| `packs/<pack>/` | Aktive Packs: `README.md`, `mcp/servers.yaml`, `skills/` | Hand |
+| `packs/<pack>/` | Aktive Packs: `README.md`, `mcp/servers.yaml`, `skills/`, `evals/` | Hand |
+| `evals/` | Eval-Fälle für Skills (`uv run --frozen agentic-evals`) | Hand |
 | `policies/` | Aktionsstufen, Datenklassen | Hand |
 | `models.yaml` | Provider und Profile | Hand |
 | `models.local.yaml` | Lokale Overrides | Hand, gitignored |

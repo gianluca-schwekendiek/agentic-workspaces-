@@ -5,9 +5,11 @@ Workspaces unter Windows 11. Aus diesem öffentlichen Template werden
 spezialisierte (in der Regel private) Workspace-Repos erzeugt und per
 `copier update` aktuell gehalten.
 
-> **Status:** Phase P5 – neutraler Kern, Tooling (`tools/policy`,
-> `tools/sync`), Windows-Bootstrap (`scripts/`), CI und acht Packs mit
-> MCP-Servern und Skills (`template/packs/`, ADR-018).
+> **Status:** Phase P6 – neutraler Kern, Tooling (`tools/policy`,
+> `tools/sync`), Windows-Bootstrap (`scripts/`), CI, acht Packs mit
+> MCP-Servern und Skills (`template/packs/`, ADR-018) und Eval-Runner für
+> Skills (`agentic-evals`, ADR-020). Erzeugen und Aktualisieren einer
+> privaten Instanz: [`docs/instanz.md`](docs/instanz.md).
 
 ## Grundprinzipien
 
@@ -62,6 +64,8 @@ Im erzeugten Workspace (sauberer Git-Stand vorausgesetzt):
 copier update --trust
 ```
 
+Private Instanz anlegen, CI und Updates: [`docs/instanz.md`](docs/instanz.md).
+
 ## Fragen beim Erzeugen
 
 | Frage | Default | Bedeutung |
@@ -80,8 +84,8 @@ copier update --trust
 
 ## Packs
 
-Jedes Pack bringt MCP-Server (gepinnt, mit Aktionsstufen je Tool) und Skills
-mit; Details im `README.md` des Packs unter `template/packs/`.
+Jedes Pack bringt MCP-Server (gepinnt, mit Aktionsstufen je Tool), Skills und
+Eval-Fälle mit; Details im `README.md` des Packs unter `template/packs/`.
 
 | Pack | Inhalt |
 | --- | --- |
@@ -101,8 +105,9 @@ mit; Details im `README.md` des Packs unter `template/packs/`.
 | `copier.yml` | Fragen, Ausschlüsse, Tasks |
 | `template/` | Template-Inhalt (`_subdirectory`) |
 | `docs/adr/` | Architekturentscheidungen des Templates |
+| `docs/instanz.md` | Anleitung: private Instanz erzeugen und aktualisieren |
 | `.claude/` | Claude-Code-Einstellungen für die Arbeit an diesem Repo |
-| `.github/workflows/` | CI: Render-Matrix, Tests, Lint, Secret- und Commit-Check |
+| `.github/workflows/` | CI: Render-Matrix, `copier update`-Test, Tests, Lint, Secret- und Commit-Check |
 | `.githooks/` | Lokale Hooks (Commit-Message-Check, gitleaks) |
 
 Hooks einmalig pro Klon aktivieren:
